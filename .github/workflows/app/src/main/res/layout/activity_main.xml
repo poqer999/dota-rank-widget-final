@@ -349,6 +349,13 @@
             android:text="Топ-3 героев (портреты + WR)"
             android:textColor="#FFF0F2F5"
             android:checked="true" />
+        <CheckBox
+            android:id="@+id/cb_flip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Анимация: авто-переключение (герои ↔ график)"
+            android:textColor="#FFF0F2F5"
+            android:checked="true" />
 
         <!-- РАЗМЕР -->
         <TextView
