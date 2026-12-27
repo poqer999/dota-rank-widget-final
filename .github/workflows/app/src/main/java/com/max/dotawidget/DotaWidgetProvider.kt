@@ -475,5 +475,29 @@ class DotaWidgetProvider : AppWidgetProvider() {
             else -> "Unranked"
         }
         return if (medal == 8 || stars == 0) name else "$name [$stars]"
-    }    
+    }   
+    private fun drawMedalShine(src: Bitmap): Bitmap {
+        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        canvas.drawBitmap(src, 0f, 0f, null)
+
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val shader = android.graphics.LinearGradient(
+            src.width * 0.15f, 0f,
+            src.width * 0.85f, src.height.toFloat(),
+            intArrayOf(
+                Color.TRANSPARENT,
+                Color.argb(120, 255, 255, 255),
+                Color.argb(180, 255, 255, 255),
+                Color.TRANSPARENT
+            ),
+            floatArrayOf(0.32f, 0.46f, 0.54f, 0.68f),
+            android.graphics.Shader.TileMode.CLAMP
+        )
+        paint.shader = shader
+        // Режим SRC_ATOP рисует блик строго поверх непрозрачных пикселей медали
+        paint.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP)
+        canvas.drawRect(0f, 0f, src.width.toFloat(), src.height.toFloat(), paint)
+        return out
+    }
 }
