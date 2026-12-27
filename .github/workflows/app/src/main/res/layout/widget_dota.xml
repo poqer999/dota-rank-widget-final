@@ -88,9 +88,20 @@
                     android:visibility="gone" />
             </LinearLayout>
 
+            <!-- БЛИК МЕДАЛИ (переключение каждые 3.5 сек) -->
+        <ViewFlipper
+            android:id="@+id/vf_medal"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:autoStart="true"
+            android:flipInterval="3500"
+            android:inAnimation="@android:anim/fade_in"
+            android:outAnimation="@android:anim/fade_out">
+
+            <!-- Слайд 1: обычная медаль -->
             <RelativeLayout
-                android:layout_width="64dp"
-                android:layout_height="64dp">
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
 
                 <ImageView
                     android:id="@+id/iv_medal"
@@ -104,6 +115,25 @@
                     android:layout_height="match_parent"
                     android:scaleType="fitCenter" />
             </RelativeLayout>
+
+            <!-- Слайд 2: медаль с бликом -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <ImageView
+                    android:id="@+id/iv_medal_shine"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitCenter" />
+
+                <ImageView
+                    android:id="@+id/iv_star_shine"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitCenter" />
+            </RelativeLayout>
+        </ViewFlipper>
         </LinearLayout>
 
         <!-- НИЖНИЙ БЛОК: ПЕРЕКЛЮЧАТЕЛЬ (ГЕРОИ <-> ГРАФИК ТРЕНДА) -->
