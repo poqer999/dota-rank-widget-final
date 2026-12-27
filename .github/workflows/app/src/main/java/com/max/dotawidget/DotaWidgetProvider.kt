@@ -56,6 +56,8 @@ class DotaWidgetProvider : AppWidgetProvider() {
         val formStyle = settings.getString("form_style", "text") ?: "text"
         val showHeroes = settings.getBoolean("show_heroes", true)
         val enableFlip = settings.getBoolean("enable_flip", true)
+        val enableShine = prefs.getBoolean("enable_medal_shine", true)
+        val enableWobble = prefs.getBoolean("enable_medal_wobble", true)
         val sizePreset = settings.getString("size_preset", "medium") ?: "medium"
 
         val pendingIntent = if (tapAction == "settings") {
@@ -229,6 +231,8 @@ class DotaWidgetProvider : AppWidgetProvider() {
                             views.setImageViewBitmap(R.id.iv_medal_shine, drawMedalShine(bmp))
                             views.setImageViewBitmap(R.id.iv_medal_p1, bmp)
                             views.setImageViewBitmap(R.id.iv_medal_p2, bmp)
+                            val shineBmp = if (enableShine) drawMedalShine(bmp) else bmp
+                            views.setImageViewBitmap(R.id.iv_medal_shine, shineBmp)
                         }
                     }
                     if (medal in 1..7 && stars in 1..5) {
@@ -240,6 +244,8 @@ class DotaWidgetProvider : AppWidgetProvider() {
                             views.setImageViewBitmap(R.id.iv_star_shine, bmp)
                             views.setImageViewBitmap(R.id.iv_star_p1, bmp)
                             views.setImageViewBitmap(R.id.iv_star_p2, bmp)
+                            val shineBmp = if (enableShine) drawMedalShine(bmp) else bmp
+                            views.setImageViewBitmap(R.id.iv_star_shine, shineBmp)
                         }
                     } else {
                         File(context.filesDir, "star.png").delete()
