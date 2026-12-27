@@ -57,8 +57,13 @@ class DotaWidgetProvider : AppWidgetProvider() {
         val sizePreset = settings.getString("size_preset", "medium") ?: "medium"
 
         val pendingIntent = if (tapAction == "settings") {
+            val openSettings = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
             PendingIntent.getActivity(
-                context, 1, Intent(context, MainActivity::class.java),
+                context,
+                widgetId + 100,
+                openSettings,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
         } else {
@@ -66,17 +71,24 @@ class DotaWidgetProvider : AppWidgetProvider() {
                 action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
                 putExtra(
                     AppWidgetManager.EXTRA_APPWIDGET_IDS,
-                    appWidgetManager.getAppWidgetIds(ComponentName(context, DotaWidgetProvider::class.java))
+                    appWidgetManager.getAppWidgetIds(
+                        ComponentName(context, DotaWidgetProvider::class.java)
+                    )
                 )
             }
             PendingIntent.getBroadcast(
-                context, 0, refreshIntent,
+                context,
+                widgetId,
+                refreshIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
         }
 
         val views = RemoteViews(context.packageName, R.layout.widget_dota)
+        // Вешаем клик и на корень, и на фон, и на блок героев, чтобы HyperOS точно его поймал
         views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+        views.setOnClickPendingIntent(R.id.iv_bg, pendingIntent)
+        views.setOnClickPendingIntent(R.id.ll_heroes, pendingIntent)
 
         val alpha255 = (bgAlphaPercent * 255) / 100
         views.setInt(R.id.iv_bg, "setImageAlpha", alpha255)
