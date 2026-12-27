@@ -20,7 +20,7 @@
         android:paddingTop="12dp"
         android:paddingBottom="12dp">
 
-        <!-- ВЕРХНИЙ БЛОК: аватар, ник, ранг, W/L, медаль -->
+        <!-- ВЕРХНИЙ БЛОК: аватар, ник, ранг, W/L, форма, медаль -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -78,6 +78,14 @@
                     android:text="Last 20: —"
                     android:textColor="#FF8A94A6"
                     android:textSize="10sp" />
+
+                <ImageView
+                    android:id="@+id/iv_form_graph"
+                    android:layout_width="160dp"
+                    android:layout_height="18dp"
+                    android:layout_marginTop="4dp"
+                    android:scaleType="fitStart"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <RelativeLayout
@@ -97,7 +105,8 @@
                     android:scaleType="fitCenter" />
             </RelativeLayout>
         </LinearLayout>
-            <!-- НИЖНИЙ БЛОК: ТОП-3 ГЕРОЕВ С ПОРТРЕТАМИ -->
+
+        <!-- НИЖНИЙ БЛОК: ТОП-3 ГЕРОЕВ С ПОРТРЕТАМИ -->
         <LinearLayout
             android:id="@+id/ll_heroes"
             android:layout_width="match_parent"
