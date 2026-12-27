@@ -109,13 +109,18 @@ class DotaWidgetProvider : AppWidgetProvider() {
         views.setViewVisibility(R.id.tv_recent, if (showRecent) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.iv_form_graph, if (showRecent && formStyle != "text") View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.ll_heroes, if (showHeroes) View.VISIBLE else View.GONE)
-  //      if (layoutStyle == "classic") {
-  //          views.setBoolean(R.id.vf_bottom, "setAutoStart", enableFlip)
-  //          if (!enableFlip) {
- //               views.setDisplayedChild(R.id.vf_bottom, 0)
-  //          }
-  //      }
-
+        if (layoutStyle == "classic") {
+            if (!showHeroes) {
+                views.setViewVisibility(R.id.vf_bottom, View.GONE)
+                views.setViewVisibility(R.id.ll_heroes_static, View.GONE)
+            } else if (enableFlip) {
+                views.setViewVisibility(R.id.vf_bottom, View.VISIBLE)
+                views.setViewVisibility(R.id.ll_heroes_static, View.GONE)
+            } else {
+                views.setViewVisibility(R.id.vf_bottom, View.GONE)
+                views.setViewVisibility(R.id.ll_heroes_static, View.VISIBLE)
+            }
+        }
         val (nameSp, rankSp, statsSp) = when (sizePreset) {
             "small" -> Triple(9f, 15f, 9f)
             "large" -> Triple(13f, 23f, 13f)
