@@ -1,89 +1,36 @@
-package com.max.dotawidget
+// Аватарка со скруглёнными углами
+                if (avatarUrl.isNotEmpty()) {
+                    downloadBitmap(avatarUrl)?.let { raw ->
+                        val rounded = roundCorners(raw, 22f)
+                        saveBitmap(context, "avatar.png", rounded)
+                        views.setImageViewBitmap(R.id.iv_avatar, rounded)
+                    }
+                }
 
-import android.app.PendingIntent
-import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProvider
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
-import android.widget.RemoteViews
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-import kotlin.concurrent.thread
+                // Официальная медаль Dota 2 и звёзды
+                val medal = rankTier / 10
+                val stars = rankTier % 10
+                if (medal in 1..8) {
+                    val medalUrl = "https://www.opendota.com/assets/images/dota2/rank_icons/rank_icon_$medal.png"
+                    downloadBitmap(medalUrl)?.let { bmp ->
+                        saveBitmap(context, "medal.png", bmp)
+                        views.setImageViewBitmap(R.id.iv_medal, bmp)
+                    }
+                }
+                if (medal in 1..7 && stars in 1..5) {
+                    val starUrl = "https://www.opendota.com/assets/images/dota2/rank_icons/rank_star_$stars.png"
+                    downloadBitmap(starUrl)?.let { bmp ->
+                        saveBitmap(context, "star.png", bmp)
+                        views.setImageViewBitmap(R.id.iv_star, bmp)
+                    }
+                } else {
+                    File(context.filesDir, "star.png").delete()
+                    views.setImageViewBitmap(R.id.iv_star, null)
+                }
 
-class DotaWidgetProvider : AppWidgetProvider() {
-
-    private val accountId = "1209989684"
-
-    override fun onUpdate(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray
-    ) {
-        for (widgetId in appWidgetIds) {
-            updateWidget(context, appWidgetManager, widgetId)
-        }
-    }
-
-    private fun updateWidget(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        widgetId: Int
-    ) {
-        // Тап по виджету принудительно обновляет данные
-        val intent = Intent(context, DotaWidgetProvider::class.java).apply {
-            action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-            val ids = appWidgetManager.getAppWidgetIds(
-                ComponentName(context, DotaWidgetProvider::class.java)
-            )
-            putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
-        }
-        val pendingIntent = PendingIntent.getBroadcast(
-            context, 0, intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val views = RemoteViews(context.packageName, R.layout.widget_dota)
-        views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
-
-        // Сначала показываем кэш, чтобы не мигало пустотой
-        val prefs = context.getSharedPreferences("dota_cache", Context.MODE_PRIVATE)
-        views.setTextViewText(R.id.tv_name, prefs.getString("name", "AMANE MISA"))
-        views.setTextViewText(R.id.tv_rank, prefs.getString("rank", "Обновление..."))
-        views.setTextViewText(R.id.tv_stats, prefs.getString("stats", "WR: —"))
-        appWidgetManager.updateAppWidget(widgetId, views)
-
-        thread {
-            try {
-                val playerJson = getJson("https://api.opendota.com/api/players/$accountId")
-                val wlJson = getJson("https://api.opendota.com/api/players/$accountId/wl")
-
-                val name = playerJson.optJSONObject("profile")
-                    ?.optString("personaname", "Player")
-                    ?.uppercase() ?: "PLAYER"
-                val rankTier = playerJson.optInt("rank_tier", 0)
-                val leaderboard = playerJson.optInt("leaderboard_rank", 0)
-                val rankText = parseRank(rankTier, leaderboard)
-
-                val win = wlJson.optInt("win", 0)
-                val lose = wlJson.optInt("lose", 0)
-                val total = win + lose
-                val wr = if (total > 0) String.format("%.1f%%", (win * 100.0) / total) else "—"
-                val statsText = "WR: $wr  •  $win W / $lose L"
-
-                prefs.edit()
-                    .putString("name", name)
-                    .putString("rank", rankText)
-                    .putString("stats", statsText)
-                    .apply()
-
-                views.setTextViewText(R.id.tv_name, name)
-                views.setTextViewText(R.id.tv_rank, rankText)
-                views.setTextViewText(R.id.tv_stats, statsText)
                 appWidgetManager.updateAppWidget(widgetId, views)
             } catch (_: Exception) {
-                // Если нет сети, остаётся кэш из SharedPreferences
+                // Если нет сети, остаётся кэш
             }
         }
     }
@@ -96,6 +43,40 @@ class DotaWidgetProvider : AppWidgetProvider() {
         val text = conn.inputStream.bufferedReader().use { it.readText() }
         return JSONObject(text)
     }
+
+    private fun downloadBitmap(urlStr: String): Bitmap? {
+        return try {
+            val conn = URL(urlStr).openConnection() as HttpURLConnection
+            conn.connectTimeout = 6000
+            conn.readTimeout = 6000
+            conn.inputStream.use { BitmapFactory.decodeStream(it) }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun roundCorners(bitmap: Bitmap, radius: Float): Bitmap {
+        val out = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(RectF(0f, 0f, bitmap.width.toFloat(), bitmap.height.toFloat()), radius, radius, paint)
+        return out
+    }
+
+    private fun saveBitmap(context: Context, fileName: String, bitmap: Bitmap) {
+        try {
+            FileOutputStream(File(context.filesDir, fileName)).use {
+                bitmap.compress(Bitmap.CompressFormat.PNG, 95, it)
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun loadCachedBitmap(context: Context, fileName: String): Bitmap? {
+        val file = File(context.filesDir, fileName)
+        return if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
+    }
+
     private fun parseRank(tier: Int, leaderboard: Int): String {
         if (leaderboard > 0) return "Immortal #$leaderboard"
         if (tier == 0) return "Unranked"
