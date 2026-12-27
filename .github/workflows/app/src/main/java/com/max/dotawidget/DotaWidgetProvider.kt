@@ -13,6 +13,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
+import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
 import java.io.File
@@ -61,7 +62,13 @@ class DotaWidgetProvider : AppWidgetProvider() {
         views.setTextViewText(R.id.tv_stats, prefs.getString("stats", "WR: —"))
         loadCachedBitmap(context, "avatar.png")?.let { views.setImageViewBitmap(R.id.iv_avatar, it) }
         loadCachedBitmap(context, "medal.png")?.let { views.setImageViewBitmap(R.id.iv_medal, it) }
-        loadCachedBitmap(context, "star.png")?.let { views.setViewVisibility(R.id.iv_star, android.view.View.GONE)) }
+        val cachedStar = loadCachedBitmap(context, "star.png")
+        if (cachedStar != null) {
+            views.setViewVisibility(R.id.iv_star, View.VISIBLE)
+            views.setImageViewBitmap(R.id.iv_star, cachedStar)
+        } else {
+            views.setViewVisibility(R.id.iv_star, View.GONE)
+        }
         appWidgetManager.updateAppWidget(widgetId, views)
 
         thread {
@@ -87,11 +94,11 @@ class DotaWidgetProvider : AppWidgetProvider() {
                     .putString("rank", rankText)
                     .putString("stats", statsText)
                     .apply()
-
-                views.setTextViewText(R.id.tv_name, name)
+    views.setTextViewText(R.id.tv_name, name)
                 views.setTextViewText(R.id.tv_rank, rankText)
                 views.setTextViewText(R.id.tv_stats, statsText)
-  if (avatarUrl.isNotEmpty()) {
+
+                if (avatarUrl.isNotEmpty()) {
                     downloadBitmap(avatarUrl)?.let { raw ->
                         val rounded = roundCorners(raw, 22f)
                         saveBitmap(context, "avatar.png", rounded)
@@ -112,11 +119,12 @@ class DotaWidgetProvider : AppWidgetProvider() {
                     val starUrl = "https://www.opendota.com/assets/images/dota2/rank_icons/rank_star_$stars.png"
                     downloadBitmap(starUrl)?.let { bmp ->
                         saveBitmap(context, "star.png", bmp)
+                        views.setViewVisibility(R.id.iv_star, View.VISIBLE)
                         views.setImageViewBitmap(R.id.iv_star, bmp)
                     }
                 } else {
                     File(context.filesDir, "star.png").delete()
-                    views.setImageViewBitmap(R.id.iv_star, null)
+                    views.setViewVisibility(R.id.iv_star, View.GONE)
                 }
 
                 appWidgetManager.updateAppWidget(widgetId, views)
