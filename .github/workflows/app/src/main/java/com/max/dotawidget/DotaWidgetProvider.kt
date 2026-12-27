@@ -326,7 +326,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
                         val hWr = if (games > 0) (wins * 100) / games else 0
                         val txt = "$hWr% • ${games}g"
                         editor.putString("hero_txt_$i", txt)
-                        views.setTextViewText(tids[i], txt)
+                        views.setTextViewText(tIds[i], txt)
                         if (layoutStyle == "classic") {
                             views.setTextViewText(tidsS[i], txt)
                         }
