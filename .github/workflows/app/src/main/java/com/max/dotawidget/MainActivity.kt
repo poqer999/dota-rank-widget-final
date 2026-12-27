@@ -147,10 +147,10 @@ class MainActivity : Activity() {
                 .putBoolean("show_rank", cbRank.isChecked)
                 .putBoolean("show_stats", cbStats.isChecked)
                 .putBoolean("show_medal", cbMedal.isChecked)
-                .putString("size_preset", sizePreset)
-                .apply()
                 .putBoolean("show_recent", cbRecent.isChecked)
                 .putBoolean("show_heroes", cbHeroes.isChecked)
+                .putString("size_preset", sizePreset)
+                .apply()
 
             val manager = AppWidgetManager.getInstance(this)
             val ids = manager.getAppWidgetIds(ComponentName(this, DotaWidgetProvider::class.java))
