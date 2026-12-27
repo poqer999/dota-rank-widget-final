@@ -56,8 +56,8 @@ class DotaWidgetProvider : AppWidgetProvider() {
         val formStyle = settings.getString("form_style", "text") ?: "text"
         val showHeroes = settings.getBoolean("show_heroes", true)
         val enableFlip = settings.getBoolean("enable_flip", true)
-        val enableShine = prefs.getBoolean("enable_medal_shine", true)
-        val enableWobble = prefs.getBoolean("enable_medal_wobble", true)
+        val enableShine = settings.getBoolean("enable_medal_shine", true)
+        val enableWobble = settings.getBoolean("enable_medal_wobble", true)
         val sizePreset = settings.getString("size_preset", "medium") ?: "medium"
 
         val pendingIntent = if (tapAction == "settings") {
