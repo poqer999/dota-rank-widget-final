@@ -254,6 +254,21 @@
             android:text="Медаль со звёздами"
             android:textColor="#FFF0F2F5"
             android:checked="true" />
+        <CheckBox
+            android:id="@+id/cb_recent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Форма за 20 игр и стрик"
+            android:textColor="#FFF0F2F5"
+            android:checked="true" />
+
+        <CheckBox
+            android:id="@+id/cb_heroes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Топ-3 героев (портреты + WR)"
+            android:textColor="#FFF0F2F5"
+            android:checked="true" />
 
         <!-- РАЗМЕР -->
         <TextView
