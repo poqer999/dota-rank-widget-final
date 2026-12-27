@@ -112,7 +112,7 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="10dp"
-            android:autoStart="true"
+            android:autoStart="false"
             android:flipInterval="6000"
             android:inAnimation="@android:anim/fade_in"
             android:outAnimation="@android:anim/fade_out">
