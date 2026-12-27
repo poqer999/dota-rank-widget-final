@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF12151C">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Настройки Dota Widget"
+            android:textColor="#FFFFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Steam32 / Account ID:"
+            android:textColor="#FF8A94A6"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/et_account_id"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:inputType="number"
+            android:text="1209989684"
+            android:textColor="#FFFFFFFF"
+            android:backgroundTint="#FFE54D35" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Что отображать:"
+            android:textColor="#FF8A94A6"
+            android:textSize="13sp" />
+
+        <CheckBox
+            android:id="@+id/cb_avatar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Аватарка Steam"
+            android:textColor="#FFF0F2F5"
+            android:checked="true" />
+
+        <CheckBox
+            android:id="@+id/cb_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ник игрока"
+            android:textColor="#FFF0F2F5"
+            android:checked="true" />
+
+        <CheckBox
+            android:id="@+id/cb_rank"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Текст ранга (Legend [3])"
+            android:textColor="#FFF0F2F5"
+            android:checked="true" />
+
+        <CheckBox
+            android:id="@+id/cb_stats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Винрейт и W/L"
+            android:textColor="#FFF0F2F5"
+            android:checked="true" />
+
+        <CheckBox
+            android:id="@+id/cb_medal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Медаль со звёздами"
+            android:textColor="#FFF0F2F5"
+            android:checked="true" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Размер контента (масштаб):"
+            android:textColor="#FF8A94A6"
+            android:textSize="13sp" />
+
+        <RadioGroup
+            android:id="@+id/rg_size"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp">
+
+            <RadioButton
+                android:id="@+id/rb_small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Компактный (маленький)"
+                android:textColor="#FFF0F2F5" />
+<RadioButton
+                android:id="@+id/rb_medium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Стандартный (средний)"
+                android:textColor="#FFF0F2F5"
+                android:checked="true" />
+
+            <RadioButton
+                android:id="@+id/rb_large"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Крупный (большой)"
+                android:textColor="#FFF0F2F5" />
+        </RadioGroup>
+
+        <Button
+            android:id="@+id/btn_save"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:backgroundTint="#FFE54D35"
+            android:text="Сохранить и обновить виджет"
+            android:textColor="#FFFFFFFF" />
+
+    </LinearLayout>
+</ScrollView>
