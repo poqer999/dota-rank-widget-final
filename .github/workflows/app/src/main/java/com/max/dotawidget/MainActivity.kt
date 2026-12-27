@@ -43,6 +43,7 @@ class MainActivity : Activity() {
         val cbStats = findViewById<CheckBox>(R.id.cb_stats)
         val cbMedal = findViewById<CheckBox>(R.id.cb_medal)
         val cbRecent = findViewById<CheckBox>(R.id.cb_recent)
+        val rgFormStyle = findViewById<RadioGroup>(R.id.rg_form_style)
         val cbHeroes = findViewById<CheckBox>(R.id.cb_heroes)
         val rgSize = findViewById<RadioGroup>(R.id.rg_size)
         val btnSave = findViewById<Button>(R.id.btn_save)
@@ -74,6 +75,12 @@ class MainActivity : Activity() {
         cbRecent.isChecked = prefs.getBoolean("show_recent", true)
         cbHeroes.isChecked = prefs.getBoolean("show_heroes", true)
 
+        when (prefs.getString("form_style", "text")) {
+            "dots" -> rgFormStyle.check(R.id.rb_form_dots)
+            "sparkline" -> rgFormStyle.check(R.id.rb_form_sparkline)
+            else -> rgFormStyle.check(R.id.rb_form_text)
+        }
+
         when (prefs.getString("size_preset", "medium")) {
             "small" -> rgSize.check(R.id.rb_small)
             "large" -> rgSize.check(R.id.rb_large)
@@ -93,7 +100,8 @@ class MainActivity : Activity() {
             val alpha255 = (sbAlpha.progress * 255) / 100
             previewBg.setBackgroundColor(Color.argb(alpha255, 18, 21, 28))
             previewRank.setTextColor(Color.parseColor(getSelectedColorHex()))
-        previewAvatar.visibility = if (cbAvatar.isChecked) View.VISIBLE else View.GONE
+
+            previewAvatar.visibility = if (cbAvatar.isChecked) View.VISIBLE else View.GONE
             previewName.visibility = if (cbName.isChecked) View.VISIBLE else View.GONE
             previewRank.visibility = if (cbRank.isChecked) View.VISIBLE else View.GONE
             previewStats.visibility = if (cbStats.isChecked) View.VISIBLE else View.GONE
@@ -134,6 +142,11 @@ class MainActivity : Activity() {
                 R.id.rb_large -> "large"
                 else -> "medium"
             }
+            val formStyle = when (rgFormStyle.checkedRadioButtonId) {
+                R.id.rb_form_dots -> "dots"
+                R.id.rb_form_sparkline -> "sparkline"
+                else -> "text"
+            }
             val tapAction = if (rgTap.checkedRadioButtonId == R.id.rb_tap_settings) "settings" else "refresh"
             val accId = etAccountId.text.toString().trim().ifEmpty { "1209989684" }
 
@@ -148,6 +161,7 @@ class MainActivity : Activity() {
                 .putBoolean("show_stats", cbStats.isChecked)
                 .putBoolean("show_medal", cbMedal.isChecked)
                 .putBoolean("show_recent", cbRecent.isChecked)
+                .putString("form_style", formStyle)
                 .putBoolean("show_heroes", cbHeroes.isChecked)
                 .putString("size_preset", sizePreset)
                 .apply()
