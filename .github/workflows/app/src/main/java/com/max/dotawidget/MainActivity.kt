@@ -32,6 +32,7 @@ class MainActivity : Activity() {
         val previewStats = findViewById<TextView>(R.id.preview_stats)
         val previewMedal = findViewById<TextView>(R.id.preview_medal)
 
+        val rgLayoutStyle = findViewById<RadioGroup>(R.id.rg_layout_style)
         val etAccountId = findViewById<EditText>(R.id.et_account_id)
         val tvAlphaLabel = findViewById<TextView>(R.id.tv_alpha_label)
         val sbAlpha = findViewById<SeekBar>(R.id.sb_alpha)
@@ -48,7 +49,12 @@ class MainActivity : Activity() {
         val rgSize = findViewById<RadioGroup>(R.id.rg_size)
         val btnSave = findViewById<Button>(R.id.btn_save)
 
-        // Загрузка сохранённых настроек
+        when (prefs.getString("layout_style", "classic")) {
+            "compact" -> rgLayoutStyle.check(R.id.rb_layout_compact)
+            "card" -> rgLayoutStyle.check(R.id.rb_layout_card)
+            else -> rgLayoutStyle.check(R.id.rb_layout_classic)
+        }
+
         etAccountId.setText(prefs.getString("account_id", "1209989684"))
         val savedAlpha = prefs.getInt("bg_alpha", 85)
         sbAlpha.progress = savedAlpha
@@ -137,6 +143,11 @@ class MainActivity : Activity() {
         cbMedal.setOnCheckedChangeListener { _, _ -> updatePreview() }
 
         btnSave.setOnClickListener {
+            val layoutStyle = when (rgLayoutStyle.checkedRadioButtonId) {
+                R.id.rb_layout_compact -> "compact"
+                R.id.rb_layout_card -> "card"
+                else -> "classic"
+            }
             val sizePreset = when (rgSize.checkedRadioButtonId) {
                 R.id.rb_small -> "small"
                 R.id.rb_large -> "large"
@@ -151,6 +162,7 @@ class MainActivity : Activity() {
             val accId = etAccountId.text.toString().trim().ifEmpty { "1209989684" }
 
             prefs.edit()
+                .putString("layout_style", layoutStyle)
                 .putString("account_id", accId)
                 .putInt("bg_alpha", sbAlpha.progress)
                 .putString("accent_color", getSelectedColorHex())
