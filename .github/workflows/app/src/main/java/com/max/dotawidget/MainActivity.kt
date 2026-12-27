@@ -46,6 +46,7 @@ class MainActivity : Activity() {
         val cbRecent = findViewById<CheckBox>(R.id.cb_recent)
         val rgFormStyle = findViewById<RadioGroup>(R.id.rg_form_style)
         val cbHeroes = findViewById<CheckBox>(R.id.cb_heroes)
+        val cbFlip = findViewById<CheckBox>(R.id.cb_flip)
         val rgSize = findViewById<RadioGroup>(R.id.rg_size)
         val btnSave = findViewById<Button>(R.id.btn_save)
 
@@ -80,6 +81,7 @@ class MainActivity : Activity() {
         cbMedal.isChecked = prefs.getBoolean("show_medal", true)
         cbRecent.isChecked = prefs.getBoolean("show_recent", true)
         cbHeroes.isChecked = prefs.getBoolean("show_heroes", true)
+        cbFlip.isChecked = prefs.getBoolean("enable_flip", true)
 
         when (prefs.getString("form_style", "text")) {
             "dots" -> rgFormStyle.check(R.id.rb_form_dots)
@@ -176,6 +178,7 @@ class MainActivity : Activity() {
                 .putString("form_style", formStyle)
                 .putBoolean("show_heroes", cbHeroes.isChecked)
                 .putString("size_preset", sizePreset)
+                .putBoolean("enable_flip", cbFlip.isChecked)
                 .apply()
 
             val manager = AppWidgetManager.getInstance(this)
