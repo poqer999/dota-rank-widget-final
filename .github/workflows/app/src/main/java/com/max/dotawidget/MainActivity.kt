@@ -5,11 +5,16 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.RadioGroup
+import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
 
 class MainActivity : Activity() {
@@ -20,7 +25,18 @@ class MainActivity : Activity() {
 
         val prefs = getSharedPreferences("dota_prefs", Context.MODE_PRIVATE)
 
+        val previewBg = findViewById<LinearLayout>(R.id.preview_bg)
+        val previewAvatar = findViewById<TextView>(R.id.preview_avatar)
+        val previewName = findViewById<TextView>(R.id.preview_name)
+        val previewRank = findViewById<TextView>(R.id.preview_rank)
+        val previewStats = findViewById<TextView>(R.id.preview_stats)
+        val previewMedal = findViewById<TextView>(R.id.preview_medal)
+
         val etAccountId = findViewById<EditText>(R.id.et_account_id)
+        val tvAlphaLabel = findViewById<TextView>(R.id.tv_alpha_label)
+        val sbAlpha = findViewById<SeekBar>(R.id.sb_alpha)
+        val rgColor = findViewById<RadioGroup>(R.id.rg_color)
+        val rgTap = findViewById<RadioGroup>(R.id.rg_tap)
         val cbAvatar = findViewById<CheckBox>(R.id.cb_avatar)
         val cbName = findViewById<CheckBox>(R.id.cb_name)
         val cbRank = findViewById<CheckBox>(R.id.cb_rank)
@@ -29,8 +45,25 @@ class MainActivity : Activity() {
         val rgSize = findViewById<RadioGroup>(R.id.rg_size)
         val btnSave = findViewById<Button>(R.id.btn_save)
 
-        // Подгружаем сохранённые настройки
+        // Загрузка сохранённых настроек
         etAccountId.setText(prefs.getString("account_id", "1209989684"))
+        val savedAlpha = prefs.getInt("bg_alpha", 85)
+        sbAlpha.progress = savedAlpha
+        tvAlphaLabel.text = "Непрозрачность фона: $savedAlpha%"
+
+        when (prefs.getString("accent_color", "#FFE54D35")) {
+            "#FFFFC107" -> rgColor.check(R.id.rb_color_gold)
+            "#FF4FC3F7" -> rgColor.check(R.id.rb_color_cyan)
+            "#FFFFFFFF" -> rgColor.check(R.id.rb_color_white)
+            else -> rgColor.check(R.id.rb_color_red)
+        }
+
+        if (prefs.getString("tap_action", "refresh") == "settings") {
+            rgTap.check(R.id.rb_tap_settings)
+        } else {
+            rgTap.check(R.id.rb_tap_refresh)
+        }
+
         cbAvatar.isChecked = prefs.getBoolean("show_avatar", true)
         cbName.isChecked = prefs.getBoolean("show_name", true)
         cbRank.isChecked = prefs.getBoolean("show_rank", true)
@@ -43,17 +76,68 @@ class MainActivity : Activity() {
             else -> rgSize.check(R.id.rb_medium)
         }
 
+        fun getSelectedColorHex(): String {
+            return when (rgColor.checkedRadioButtonId) {
+                R.id.rb_color_gold -> "#FFFFC107"
+                R.id.rb_color_cyan -> "#FF4FC3F7"
+                R.id.rb_color_white -> "#FFFFFFFF"
+                else -> "#FFE54D35"
+            }
+        }
+
+        fun updatePreview() {
+            val alpha255 = (sbAlpha.progress * 255) / 100
+            previewBg.setBackgroundColor(Color.argb(alpha255, 18, 21, 28))
+            previewRank.setTextColor(Color.parseColor(getSelectedColorHex()))
+        previewAvatar.visibility = if (cbAvatar.isChecked) View.VISIBLE else View.GONE
+            previewName.visibility = if (cbName.isChecked) View.VISIBLE else View.GONE
+            previewRank.visibility = if (cbRank.isChecked) View.VISIBLE else View.GONE
+            previewStats.visibility = if (cbStats.isChecked) View.VISIBLE else View.GONE
+            previewMedal.visibility = if (cbMedal.isChecked) View.VISIBLE else View.GONE
+
+            val (nameSp, rankSp, statsSp) = when (rgSize.checkedRadioButtonId) {
+                R.id.rb_small -> Triple(9f, 15f, 9f)
+                R.id.rb_large -> Triple(13f, 23f, 13f)
+                else -> Triple(11f, 19f, 11f)
+            }
+            previewName.textSize = nameSp
+            previewRank.textSize = rankSp
+            previewStats.textSize = statsSp
+        }
+
+        updatePreview()
+
+        sbAlpha.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                tvAlphaLabel.text = "Непрозрачность фона: $progress%"
+                updatePreview()
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
+
+        rgColor.setOnCheckedChangeListener { _, _ -> updatePreview() }
+        rgSize.setOnCheckedChangeListener { _, _ -> updatePreview() }
+        cbAvatar.setOnCheckedChangeListener { _, _ -> updatePreview() }
+        cbName.setOnCheckedChangeListener { _, _ -> updatePreview() }
+        cbRank.setOnCheckedChangeListener { _, _ -> updatePreview() }
+        cbStats.setOnCheckedChangeListener { _, _ -> updatePreview() }
+        cbMedal.setOnCheckedChangeListener { _, _ -> updatePreview() }
+
         btnSave.setOnClickListener {
             val sizePreset = when (rgSize.checkedRadioButtonId) {
                 R.id.rb_small -> "small"
                 R.id.rb_large -> "large"
                 else -> "medium"
             }
-
+            val tapAction = if (rgTap.checkedRadioButtonId == R.id.rb_tap_settings) "settings" else "refresh"
             val accId = etAccountId.text.toString().trim().ifEmpty { "1209989684" }
 
             prefs.edit()
                 .putString("account_id", accId)
+                .putInt("bg_alpha", sbAlpha.progress)
+                .putString("accent_color", getSelectedColorHex())
+                .putString("tap_action", tapAction)
                 .putBoolean("show_avatar", cbAvatar.isChecked)
                 .putBoolean("show_name", cbName.isChecked)
                 .putBoolean("show_rank", cbRank.isChecked)
@@ -62,7 +146,6 @@ class MainActivity : Activity() {
                 .putString("size_preset", sizePreset)
                 .apply()
 
-            // Отправляем сигнал виджету обновиться
             val manager = AppWidgetManager.getInstance(this)
             val ids = manager.getAppWidgetIds(ComponentName(this, DotaWidgetProvider::class.java))
             val updateIntent = Intent(this, DotaWidgetProvider::class.java).apply {
