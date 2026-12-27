@@ -17,6 +17,7 @@ import android.graphics.Shader
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -51,21 +52,22 @@ class DotaWidgetProvider : AppWidgetProvider() {
         val showRank = settings.getBoolean("show_rank", true)
         val showStats = settings.getBoolean("show_stats", true)
         val showMedal = settings.getBoolean("show_medal", true)
+        val showRecent = settings.getBoolean("show_recent", true)
+        val showHeroes = settings.getBoolean("show_heroes", true)
         val sizePreset = settings.getString("size_preset", "medium") ?: "medium"
 
         val pendingIntent = if (tapAction == "settings") {
-            val openSettings = Intent(context, MainActivity::class.java)
             PendingIntent.getActivity(
-                context, 1, openSettings,
+                context, 1, Intent(context, MainActivity::class.java),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
         } else {
             val refreshIntent = Intent(context, DotaWidgetProvider::class.java).apply {
                 action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                val ids = appWidgetManager.getAppWidgetIds(
-                    ComponentName(context, DotaWidgetProvider::class.java)
+                putExtra(
+                    AppWidgetManager.EXTRA_APPWIDGET_IDS,
+                    appWidgetManager.getAppWidgetIds(ComponentName(context, DotaWidgetProvider::class.java))
                 )
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
             }
             PendingIntent.getBroadcast(
                 context, 0, refreshIntent,
@@ -76,20 +78,17 @@ class DotaWidgetProvider : AppWidgetProvider() {
         val views = RemoteViews(context.packageName, R.layout.widget_dota)
         views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
-        // Применяем прозрачность фона
         val alpha255 = (bgAlphaPercent * 255) / 100
         views.setInt(R.id.iv_bg, "setImageAlpha", alpha255)
-
-        // Применяем цвет ранга
         views.setTextColor(R.id.tv_rank, Color.parseColor(accentColorHex))
 
-        // Видимость блоков
         views.setViewVisibility(R.id.iv_avatar, if (showAvatar) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.tv_name, if (showName) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.tv_rank, if (showRank) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.tv_stats, if (showStats) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.iv_medal, if (showMedal) View.VISIBLE else View.GONE)
-        // Размер шрифтов
+        views.setViewVisibility(R.id.tv_recent, if (showRecent) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.ll_heroes, if (showHeroes) View.VISIBLE else View.GONE)
         val (nameSp, rankSp, statsSp) = when (sizePreset) {
             "small" -> Triple(9f, 15f, 9f)
             "large" -> Triple(13f, 23f, 13f)
@@ -99,33 +98,36 @@ class DotaWidgetProvider : AppWidgetProvider() {
         views.setTextViewTextSize(R.id.tv_rank, TypedValue.COMPLEX_UNIT_SP, rankSp)
         views.setTextViewTextSize(R.id.tv_stats, TypedValue.COMPLEX_UNIT_SP, statsSp)
 
-        // Кэш
+        // Загрузка кэша
         val cache = context.getSharedPreferences("dota_cache", Context.MODE_PRIVATE)
         views.setTextViewText(R.id.tv_name, cache.getString("name", "AMANE MISA"))
         views.setTextViewText(R.id.tv_rank, cache.getString("rank", "Обновление..."))
         views.setTextViewText(R.id.tv_stats, cache.getString("stats", "WR: —"))
-        if (showAvatar) {
-            loadCachedBitmap(context, "avatar.png")?.let { views.setImageViewBitmap(R.id.iv_avatar, it) }
-        }
+        views.setTextViewText(R.id.tv_recent, cache.getString("recent", "Last 20: —"))
+        if (showAvatar) loadCachedBitmap(context, "avatar.png")?.let { views.setImageViewBitmap(R.id.iv_avatar, it) }
         if (showMedal) {
             loadCachedBitmap(context, "medal.png")?.let { views.setImageViewBitmap(R.id.iv_medal, it) }
-            val cachedStar = loadCachedBitmap(context, "star.png")
-            if (cachedStar != null) {
-                views.setViewVisibility(R.id.iv_star, View.VISIBLE)
-                views.setImageViewBitmap(R.id.iv_star, cachedStar)
-            } else {
-                views.setViewVisibility(R.id.iv_star, View.GONE)
-            }
+            val star = loadCachedBitmap(context, "star.png")
+            views.setViewVisibility(R.id.iv_star, if (star != null) View.VISIBLE else View.GONE)
+            star?.let { views.setImageViewBitmap(R.id.iv_star, it) }
         } else {
             views.setViewVisibility(R.id.iv_star, View.GONE)
         }
-
+        if (showHeroes) {
+            val hIds = intArrayOf(R.id.iv_hero1, R.id.iv_hero2, R.id.iv_hero3)
+            val tIds = intArrayOf(R.id.tv_hero1, R.id.tv_hero2, R.id.tv_hero3)
+            for (i in 0..2) {
+                loadCachedBitmap(context, "hero_$i.png")?.let { views.setImageViewBitmap(hIds[i], it) }
+                views.setTextViewText(tIds[i], cache.getString("hero_txt_$i", "—"))
+            }
+        }
         appWidgetManager.updateAppWidget(widgetId, views)
 
         thread {
             try {
-                val playerJson = getJson("https://api.opendota.com/api/players/$accountId")
-                val wlJson = getJson("https://api.opendota.com/api/players/$accountId/wl")
+                // 1. Основной профиль и W/L
+                val playerJson = JSONObject(getText("https://api.opendota.com/api/players/$accountId"))
+                val wlJson = JSONObject(getText("https://api.opendota.com/api/players/$accountId/wl"))
 
                 val profile = playerJson.optJSONObject("profile")
                 val name = profile?.optString("personaname", "Player")?.uppercase() ?: "PLAYER"
@@ -150,27 +152,62 @@ class DotaWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.tv_rank, rankText)
                 views.setTextViewText(R.id.tv_stats, statsText)
 
+                // 2. Форма за последние 20 игр и стрик
+                if (showRecent) {
+                    val recentArr = JSONArray(getText("https://api.opendota.com/api/players/$accountId/recentMatches"))
+                    var rWin = 0
+                    var rLose = 0
+                    var streak = 0
+                    var streakType = ""
+                    var streakActive = true
+
+                    val count = minOf(20, recentArr.length())
+                for (i in 0 until count) {
+                        val m = recentArr.getJSONObject(i)
+                        val playerSlot = m.optInt("player_slot", 0)
+                        val radiantWin = m.optBoolean("radiant_win", false)
+                        val isRadiant = playerSlot < 128
+                        val won = (isRadiant && radiantWin) || (!isRadiant && !radiantWin)
+                        if (won) rWin++ else rLose++
+
+                        if (streakActive) {
+                            val current = if (won) "W" else "L"
+                            if (i == 0) {
+                                streakType = current
+                                streak = 1
+                            } else if (current == streakType) {
+                                streak++
+                            } else {
+                                streakActive = false
+                            }
+                        }
+                    }
+                    val recentText = "Last $count: ${rWin}W-${rLose}L  •  Streak: $streak$streakType"
+                    cache.edit().putString("recent", recentText).apply()
+                    views.setTextViewText(R.id.tv_recent, recentText)
+                }
+
+                // 3. Аватарка
                 if (showAvatar && avatarUrl.isNotEmpty()) {
                     downloadBitmap(avatarUrl)?.let { raw ->
-                        val rounded = roundCorners(raw, 22f)
+                        val rounded = roundCorners(raw, 20f)
                         saveBitmap(context, "avatar.png", rounded)
                         views.setImageViewBitmap(R.id.iv_avatar, rounded)
                     }
                 }
 
+                // 4. Медаль и звёзды
                 if (showMedal) {
                     val medal = rankTier / 10
                     val stars = rankTier % 10
                     if (medal in 1..8) {
-                        val medalUrl = "https://www.opendota.com/assets/images/dota2/rank_icons/rank_icon_$medal.png"
-                        downloadBitmap(medalUrl)?.let { bmp ->
+                        downloadBitmap("https://www.opendota.com/assets/images/dota2/rank_icons/rank_icon_$medal.png")?.let { bmp ->
                             saveBitmap(context, "medal.png", bmp)
                             views.setImageViewBitmap(R.id.iv_medal, bmp)
                         }
-    }
+                    }
                     if (medal in 1..7 && stars in 1..5) {
-                        val starUrl = "https://www.opendota.com/assets/images/dota2/rank_icons/rank_star_$stars.png"
-                        downloadBitmap(starUrl)?.let { bmp ->
+                        downloadBitmap("https://www.opendota.com/assets/images/dota2/rank_icons/rank_star_$stars.png")?.let { bmp ->
                             saveBitmap(context, "star.png", bmp)
                             views.setViewVisibility(R.id.iv_star, View.VISIBLE)
                             views.setImageViewBitmap(R.id.iv_star, bmp)
@@ -181,26 +218,66 @@ class DotaWidgetProvider : AppWidgetProvider() {
                     }
                 }
 
+                // 5. Топ-3 героев (авто-подбор)
+                if (showHeroes) {
+                    val heroesArr = JSONArray(getText("https://api.opendota.com/api/players/$accountId/heroes"))
+                    val constJson = JSONObject(getText("https://api.opendota.com/api/constants/heroes"))
+                    val idToImg = HashMap<Int, String>()
+                    val keys = constJson.keys()
+                    while (keys.hasNext()) {
+                        val key = keys.next()
+                        val hObj = constJson.getJSONObject(key)
+                        val hId = hObj.optInt("id", -1)
+                        val imgPath = hObj.optString("img", "")
+                        if (hId > 0 && imgPath.isNotEmpty()) {
+                            idToImg[hId] = "https://cdn.cloudflare.steamstatic.com$imgPath"
+                        }
+                    }
+
+                    val hIds = intArrayOf(R.id.iv_hero1, R.id.iv_hero2, R.id.iv_hero3)
+                    val tIds = intArrayOf(R.id.tv_hero1, R.id.tv_hero2, R.id.tv_hero3)
+                    val editor = cache.edit()
+                for (i in 0 until minOf(3, heroesArr.length())) {
+                        val h = heroesArr.getJSONObject(i)
+                        val hId = h.optInt("hero_id", 0)
+                        val games = h.optInt("games", 0)
+                        val wins = h.optInt("win", 0)
+                        val hWr = if (games > 0) (wins * 100) / games else 0
+                        val txt = "$hWr% • ${games}g"
+                        editor.putString("hero_txt_$i", txt)
+                        views.setTextViewText(tIds[i], txt)
+
+                        val imgUrl = idToImg[hId]
+                        if (imgUrl != null) {
+                            downloadBitmap(imgUrl)?.let { raw ->
+                                val rounded = roundCorners(raw, 12f)
+                                saveBitmap(context, "hero_$i.png", rounded)
+                                views.setImageViewBitmap(hIds[i], rounded)
+                            }
+                        }
+                    }
+                    editor.apply()
+                }
+
                 appWidgetManager.updateAppWidget(widgetId, views)
             } catch (_: Exception) {
             }
         }
     }
 
-    private fun getJson(urlStr: String): JSONObject {
+    private fun getText(urlStr: String): String {
         val conn = URL(urlStr).openConnection() as HttpURLConnection
         conn.requestMethod = "GET"
-        conn.connectTimeout = 6000
-        conn.readTimeout = 6000
-        val text = conn.inputStream.bufferedReader().use { it.readText() }
-        return JSONObject(text)
+        conn.connectTimeout = 7000
+        conn.readTimeout = 7000
+        return conn.inputStream.bufferedReader().use { it.readText() }
     }
 
     private fun downloadBitmap(urlStr: String): Bitmap? {
         return try {
             val conn = URL(urlStr).openConnection() as HttpURLConnection
-            conn.connectTimeout = 6000
-            conn.readTimeout = 6000
+            conn.connectTimeout = 7000
+            conn.readTimeout = 7000
             conn.inputStream.use { BitmapFactory.decodeStream(it) }
         } catch (_: Exception) {
             null
