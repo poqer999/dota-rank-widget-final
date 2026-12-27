@@ -61,7 +61,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
         views.setTextViewText(R.id.tv_stats, prefs.getString("stats", "WR: —"))
         loadCachedBitmap(context, "avatar.png")?.let { views.setImageViewBitmap(R.id.iv_avatar, it) }
         loadCachedBitmap(context, "medal.png")?.let { views.setImageViewBitmap(R.id.iv_medal, it) }
-        loadCachedBitmap(context, "star.png")?.let { views.setImageViewBitmap(R.id.iv_star, it) }
+        loadCachedBitmap(context, "star.png")?.let { views.setViewVisibility(R.id.iv_star, android.view.View.GONE)) }
         appWidgetManager.updateAppWidget(widgetId, views)
 
         thread {
