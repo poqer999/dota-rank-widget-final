@@ -222,6 +222,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
                         downloadBitmap("https://www.opendota.com/assets/images/dota2/rank_icons/rank_icon_$medal.png")?.let { bmp ->
                             saveBitmap(context, "medal.png", bmp)
                             views.setImageViewBitmap(R.id.iv_medal, bmp)
+                            views.setImageViewBitmap(R.id.iv_medal_shine, drawMedalShine(medalBmp))
                         }
                     }
                     if (medal in 1..7 && stars in 1..5) {
@@ -229,6 +230,8 @@ class DotaWidgetProvider : AppWidgetProvider() {
                             saveBitmap(context, "star.png", bmp)
                             views.setViewVisibility(R.id.iv_star, View.VISIBLE)
                             views.setImageViewBitmap(R.id.iv_star, bmp)
+                            views.setViewVisibility(R.id.iv_star_shine, View.VISIBLE)
+                            views.setImageViewBitmap(R.id.iv_star_shine, starBmp)
                         }
                     } else {
                         File(context.filesDir, "star.png").delete()
