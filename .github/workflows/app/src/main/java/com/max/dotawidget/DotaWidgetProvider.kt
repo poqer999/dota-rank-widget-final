@@ -141,6 +141,8 @@ class DotaWidgetProvider : AppWidgetProvider() {
             loadCachedBitmap(context, "medal.png")?.let {
                 views.setImageViewBitmap(R.id.iv_medal, it)
                 views.setImageViewBitmap(R.id.iv_medal_shine, drawMedalShine(it))
+                views.setImageViewBitmap(R.id.iv_medal_p1, it)
+                views.setImageViewBitmap(R.id.iv_medal_p2, it)
             }
             val star = loadCachedBitmap(context, "star.png")
             views.setViewVisibility(R.id.iv_star, if (star != null) View.VISIBLE else View.GONE)
@@ -148,6 +150,8 @@ class DotaWidgetProvider : AppWidgetProvider() {
             star?.let {
                 views.setImageViewBitmap(R.id.iv_star, it)
                 views.setImageViewBitmap(R.id.iv_star_shine, it)
+                views.setImageViewBitmap(R.id.iv_star_p1, it)
+                views.setImageViewBitmap(R.id.iv_star_p2, it)
             }
         } else {
             views.setViewVisibility(R.id.iv_star, View.GONE)
@@ -223,6 +227,8 @@ class DotaWidgetProvider : AppWidgetProvider() {
                             saveBitmap(context, "medal.png", bmp)
                             views.setImageViewBitmap(R.id.iv_medal, bmp)
                             views.setImageViewBitmap(R.id.iv_medal_shine, drawMedalShine(bmp))
+                            views.setImageViewBitmap(R.id.iv_medal_p1, bmp)
+                            views.setImageViewBitmap(R.id.iv_medal_p2, bmp)
                         }
                     }
                     if (medal in 1..7 && stars in 1..5) {
@@ -232,6 +238,8 @@ class DotaWidgetProvider : AppWidgetProvider() {
                             views.setImageViewBitmap(R.id.iv_star, bmp)
                             views.setViewVisibility(R.id.iv_star_shine, View.VISIBLE)
                             views.setImageViewBitmap(R.id.iv_star_shine, bmp)
+                            views.setImageViewBitmap(R.id.iv_star_p1, bmp)
+                            views.setImageViewBitmap(R.id.iv_star_p2, bmp)
                         }
                     } else {
                         File(context.filesDir, "star.png").delete()
@@ -498,11 +506,11 @@ class DotaWidgetProvider : AppWidgetProvider() {
             src.width * 0.85f, src.height.toFloat(),
             intArrayOf(
                 Color.TRANSPARENT,
-                Color.argb(120, 255, 255, 255),
-                Color.argb(180, 255, 255, 255),
+                Color.argb(140, 255, 255, 255),
+                Color.argb(230, 255, 255, 255),
                 Color.TRANSPARENT
             ),
-            floatArrayOf(0.32f, 0.46f, 0.54f, 0.68f),
+            floatArrayOf(0.40f, 0.48f, 0.52f, 0.60f),
             android.graphics.Shader.TileMode.CLAMP
         )
         paint.shader = shader
