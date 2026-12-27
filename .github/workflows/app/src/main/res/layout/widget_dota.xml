@@ -116,7 +116,7 @@
             android:flipInterval="6000"
             android:inAnimation="@android:anim/fade_in"
             android:outAnimation="@android:anim/fade_out">
-
+        
             <!-- СЛАЙД 1: ТОП-3 ГЕРОЕВ -->
             <LinearLayout
                 android:id="@+id/ll_heroes"
@@ -219,6 +219,86 @@
             </LinearLayout>
 
         </ViewFlipper>
+        
+        <!-- СТАТИЧНЫЙ БЛОК ГЕРОЕВ (когда анимация выключена) -->
+        <LinearLayout
+            android:id="@+id/ll_heroes_static"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/iv_hero1_s"
+                    android:layout_width="58dp"
+                    android:layout_height="33dp"
+                    android:scaleType="centerCrop" />
+
+                <TextView
+                    android:id="@+id/tv_hero1_s"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="—"
+                    android:textColor="#FFF0F2F5"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/iv_hero2_s"
+                    android:layout_width="58dp"
+                    android:layout_height="33dp"
+                    android:scaleType="centerCrop" />
+
+                <TextView
+                    android:id="@+id/tv_hero2_s"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="—"
+                    android:textColor="#FFF0F2F5"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/iv_hero3_s"
+                    android:layout_width="58dp"
+                    android:layout_height="33dp"
+                    android:scaleType="centerCrop" />
+
+                <TextView
+                    android:id="@+id/tv_hero3_s"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="—"
+                    android:textColor="#FFF0F2F5"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
 
     </LinearLayout>
 </FrameLayout>
