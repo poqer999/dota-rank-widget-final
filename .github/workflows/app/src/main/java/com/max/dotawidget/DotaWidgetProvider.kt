@@ -78,7 +78,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
 
         // Применяем прозрачность фона
         val alpha255 = (bgAlphaPercent * 255) / 100
-        views.setInt(R.id.widget_root, "setBackgroundColor", Color.argb(alpha255, 18, 21, 28))
+        views.setInt(R.id.iv_bg, "setImageAlpha", alpha255)
 
         // Применяем цвет ранга
         views.setTextColor(R.id.tv_rank, Color.parseColor(accentColorHex))
