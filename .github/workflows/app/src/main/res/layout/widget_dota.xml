@@ -106,87 +106,119 @@
             </RelativeLayout>
         </LinearLayout>
 
-        <!-- НИЖНИЙ БЛОК: ТОП-3 ГЕРОЕВ С ПОРТРЕТАМИ -->
-        <LinearLayout
-            android:id="@+id/ll_heroes"
+        <!-- НИЖНИЙ БЛОК: ПЕРЕКЛЮЧАТЕЛЬ (ГЕРОИ <-> ГРАФИК ТРЕНДА) -->
+        <ViewFlipper
+            android:id="@+id/vf_bottom"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_marginTop="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:autoStart="true"
+            android:flipInterval="6000"
+            android:inAnimation="@android:anim/fade_in"
+            android:outAnimation="@android:anim/fade_out">
 
-            <!-- Герой 1 -->
+            <!-- СЛАЙД 1: ТОП-3 ГЕРОЕВ -->
             <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:orientation="vertical">
+                android:id="@+id/ll_heroes"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <ImageView
-                    android:id="@+id/iv_hero1"
-                    android:layout_width="58dp"
-                    android:layout_height="33dp"
-                    android:scaleType="centerCrop" />
-
-                <TextView
-                    android:id="@+id/tv_hero1"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="—"
-                    android:textColor="#FFF0F2F5"
-                    android:textSize="10sp" />
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:id="@+id/iv_hero1"
+                        android:layout_width="58dp"
+                        android:layout_height="33dp"
+                        android:scaleType="centerCrop" />
+
+                    <TextView
+                        android:id="@+id/tv_hero1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="—"
+                        android:textColor="#FFF0F2F5"
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:id="@+id/iv_hero2"
+                        android:layout_width="58dp"
+                        android:layout_height="33dp"
+                        android:scaleType="centerCrop" />
+
+                    <TextView
+                        android:id="@+id/tv_hero2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="—"
+                        android:textColor="#FFF0F2F5"
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:id="@+id/iv_hero3"
+                        android:layout_width="58dp"
+                        android:layout_height="33dp"
+                        android:scaleType="centerCrop" />
+
+                    <TextView
+                        android:id="@+id/tv_hero3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="—"
+                        android:textColor="#FFF0F2F5"
+                        android:textSize="10sp" />
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- Герой 2 -->
+            <!-- СЛАЙД 2: ГРАФИК ТРЕНДА НА ВСЮ ШИРИНУ -->
             <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
                 android:orientation="vertical">
 
-                <ImageView
-                    android:id="@+id/iv_hero2"
-                    android:layout_width="58dp"
-                    android:layout_height="33dp"
-                    android:scaleType="centerCrop" />
-
                 <TextView
-                    android:id="@+id/tv_hero2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="—"
-                    android:textColor="#FFF0F2F5"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <!-- Герой 3 -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:orientation="vertical">
+                    android:text="ТРЕНД ПОСЛЕДНИХ 20 ИГР"
+                    android:textColor="#FF8A94A6"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
 
                 <ImageView
-                    android:id="@+id/iv_hero3"
-                    android:layout_width="58dp"
-                    android:layout_height="33dp"
-                    android:scaleType="centerCrop" />
-
-                <TextView
-                    android:id="@+id/tv_hero3"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:id="@+id/iv_trend_big"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
                     android:layout_marginTop="2dp"
-                    android:text="—"
-                    android:textColor="#FFF0F2F5"
-                    android:textSize="10sp" />
+                    android:scaleType="fitXY" />
             </LinearLayout>
-        </LinearLayout>
+
+        </ViewFlipper>
 
     </LinearLayout>
 </FrameLayout>
