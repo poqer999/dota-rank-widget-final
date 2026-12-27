@@ -138,12 +138,20 @@ class DotaWidgetProvider : AppWidgetProvider() {
         views.setTextViewText(R.id.tv_recent, cache.getString("recent", "Last 20: —"))
         if (showAvatar) loadCachedBitmap(context, "avatar.png")?.let { views.setImageViewBitmap(R.id.iv_avatar, it) }
         if (showMedal) {
-            loadCachedBitmap(context, "medal.png")?.let { views.setImageViewBitmap(R.id.iv_medal, it) }
+            loadCachedBitmap(context, "medal.png")?.let {
+                views.setImageViewBitmap(R.id.iv_medal, it)
+                views.setImageViewBitmap(R.id.iv_medal_shine, drawMedalShine(it))
+            }
             val star = loadCachedBitmap(context, "star.png")
             views.setViewVisibility(R.id.iv_star, if (star != null) View.VISIBLE else View.GONE)
-            star?.let { views.setImageViewBitmap(R.id.iv_star, it) }
+            views.setViewVisibility(R.id.iv_star_shine, if (star != null) View.VISIBLE else View.GONE)
+            star?.let {
+                views.setImageViewBitmap(R.id.iv_star, it)
+                views.setImageViewBitmap(R.id.iv_star_shine, it)
+            }
         } else {
             views.setViewVisibility(R.id.iv_star, View.GONE)
+            views.setViewVisibility(R.id.iv_star_shine, View.GONE)
         }
         if (showRecent && formStyle != "text") {
             loadCachedBitmap(context, "form_graph.png")?.let { views.setImageViewBitmap(R.id.iv_form_graph, it) }
