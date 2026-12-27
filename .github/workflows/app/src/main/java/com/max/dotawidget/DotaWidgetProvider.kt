@@ -136,6 +136,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
         if (showRecent && formStyle != "text") {
             loadCachedBitmap(context, "form_graph.png")?.let { views.setImageViewBitmap(R.id.iv_form_graph, it) }
         }
+        loadCachedBitmap(context, "trend_big.png")?.let { views.setImageViewBitmap(R.id.iv_trend_big, it) }
         if (showHeroes) {
             val hIds = intArrayOf(R.id.iv_hero1, R.id.iv_hero2, R.id.iv_hero3)
             val tIds = intArrayOf(R.id.tv_hero1, R.id.tv_hero2, R.id.tv_hero3)
@@ -263,6 +264,9 @@ class DotaWidgetProvider : AppWidgetProvider() {
                     } else {
                         views.setViewVisibility(R.id.iv_form_graph, View.GONE)
                     }
+                    val bigTrend = drawSparkline(results, Color.parseColor("#FF4CAF50"))
+                    saveBitmap(context, "trend_big.png", bigTrend)
+                    views.setImageViewBitmap(R.id.iv_trend_big, bigTrend)
 
                     appWidgetManager.updateAppWidget(widgetId, views)
                 } catch (_: Exception) {}
