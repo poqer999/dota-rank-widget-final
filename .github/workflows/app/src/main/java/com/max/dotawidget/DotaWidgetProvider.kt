@@ -315,6 +315,8 @@ class DotaWidgetProvider : AppWidgetProvider() {
                     val hIds = intArrayOf(R.id.iv_hero1, R.id.iv_hero2, R.id.iv_hero3)
                     val tIds = intArrayOf(R.id.tv_hero1, R.id.tv_hero2, R.id.tv_hero3)
                     val editor = cache.edit()
+                    val hidsS = intArrayOf(R.id.iv_hero1_s, R.id.iv_hero2_s, R.id.iv_hero3_s)
+                    val tidsS = intArrayOf(R.id.tv_hero1_s, R.id.tv_hero2_s, R.id.tv_hero3_s)
 
                     for (i in 0 until minOf(3, heroesArr.length())) {
                         val h = heroesArr.getJSONObject(i)
@@ -335,6 +337,9 @@ class DotaWidgetProvider : AppWidgetProvider() {
                                 val rounded = roundCorners(raw, 12f)
                                 saveBitmap(context, "hero_$i.png", rounded)
                                 views.setImageViewBitmap(hIds[i], rounded)
+                                if (layoutStyle == "classic") {
+                                    views.setImageViewBitmap(hidsS[i], rounded)
+                                }
                             }
                         }
                     }
