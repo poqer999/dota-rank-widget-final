@@ -112,42 +112,7 @@
             </RelativeLayout>
         </ViewFlipper>
 
-            <!-- Слайд 1: обычная медаль -->
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
-
-                <ImageView
-                    android:id="@+id/iv_medal"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="fitCenter" />
-
-                <ImageView
-                    android:id="@+id/iv_star"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="fitCenter" />
-            </RelativeLayout>
-
-            <!-- Слайд 2: медаль с бликом -->
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
-
-                <ImageView
-                    android:id="@+id/iv_medal_shine"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="fitCenter" />
-
-                <ImageView
-                    android:id="@+id/iv_star_shine"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="fitCenter" />
-            </RelativeLayout>
-        </ViewFlipper>
+            
         </LinearLayout>
 
         <!-- НИЖНИЙ БЛОК: ПЕРЕКЛЮЧАТЕЛЬ (ГЕРОИ <-> ГРАФИК ТРЕНДА) -->
