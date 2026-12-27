@@ -152,9 +152,13 @@ class DotaWidgetProvider : AppWidgetProvider() {
         if (showHeroes) {
             val hIds = intArrayOf(R.id.iv_hero1, R.id.iv_hero2, R.id.iv_hero3)
             val tIds = intArrayOf(R.id.tv_hero1, R.id.tv_hero2, R.id.tv_hero3)
+            val hidsS = intArrayOf(R.id.iv_hero1_s, R.id.iv_hero2_s, R.id.iv_hero3_s)
+            val tidsS = intArrayOf(R.id.tv_hero1_s, R.id.tv_hero2_s, R.id.tv_hero3_s)
             for (i in 0..2) {
                 loadCachedBitmap(context, "hero_$i.png")?.let { views.setImageViewBitmap(hIds[i], it) }
                 views.setTextViewText(tIds[i], cache.getString("hero_txt_$i", "—"))
+                loadCachedBitmap(context, "hero_$i.png")?.let { if (layoutStyle == "classic") views.setImageViewBitmap(hidsS[i], it) }
+                if (layoutStyle == "classic") views.setTextViewText(tidsS[i], cache.getString("hero_txt_$i", "—"))
             }
         }
         appWidgetManager.updateAppWidget(widgetId, views)
