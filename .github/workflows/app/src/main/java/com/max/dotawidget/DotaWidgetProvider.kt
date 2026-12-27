@@ -85,7 +85,13 @@ class DotaWidgetProvider : AppWidgetProvider() {
             )
         }
 
-        val views = RemoteViews(context.packageName, R.layout.widget_dota)
+        val layoutStyle = settings.getString("layout_style", "classic") ?: "classic"
+        val layoutRes = when (layoutStyle) {
+            "compact" -> R.layout.widget_dota_compact
+            "card" -> R.layout.widget_dota_card
+            else -> R.layout.widget_dota
+        }
+        val views = RemoteViews(context.packageName, layoutRes)
         views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
         views.setOnClickPendingIntent(R.id.iv_bg, pendingIntent)
         views.setOnClickPendingIntent(R.id.ll_heroes, pendingIntent)
