@@ -89,7 +89,7 @@
             </LinearLayout>
 
             <!-- БЛИК МЕДАЛИ (переключение каждые 3.5 сек) -->
-        <ViewFlipper android:autoStart="true" android:flipInterval="1600" android:id="@+id/vf_medal" android:inAnimation="@anim/medal_in" android:layout_height="78dp" android:layout_width="78dp" android:outAnimation="@anim/medal_out">
+        <ViewFlipper android:autoStart="true" android:flipInterval="800" android:id="@+id/vf_medal" android:inAnimation="@anim/medal_in" android:layout_height="78dp" android:layout_width="78dp" android:outAnimation="@anim/medal_out">
 
             <RelativeLayout android:layout_height="match_parent" android:layout_width="match_parent">
                 <ImageView android:id="@+id/iv_medal" android:layout_height="match_parent" android:layout_width="match_parent" android:scaleType="fitCenter"/>
