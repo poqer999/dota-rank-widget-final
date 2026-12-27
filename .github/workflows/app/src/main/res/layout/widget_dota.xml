@@ -12,8 +12,7 @@
         android:id="@+id/iv_avatar"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:scaleType="centerCrop"
-        android:contentDescription="Avatar" />
+        android:scaleType="centerCrop" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -31,9 +30,7 @@
             android:textColor="#FF8A94A6"
             android:textSize="11sp"
             android:textStyle="bold"
-            android:singleLine="true"
-            android:ellipsize="end"
-            android:letterSpacing="0.06" />
+            android:singleLine="true" />
 
         <TextView
             android:id="@+id/tv_rank"
@@ -55,7 +52,7 @@
             android:textSize="11sp" />
     </LinearLayout>
 
-    <FrameLayout
+    <RelativeLayout
         android:layout_width="56dp"
         android:layout_height="56dp">
 
@@ -63,15 +60,13 @@
             android:id="@+id/iv_medal"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scaleType="fitCenter"
-            android:contentDescription="Medal" />
+            android:scaleType="fitCenter" />
 
         <ImageView
             android:id="@+id/iv_star"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scaleType="fitCenter"
-            android:contentDescription="Stars" />
-    </FrameLayout>
+            android:scaleType="fitCenter" />
+    </RelativeLayout>
 
 </LinearLayout>
