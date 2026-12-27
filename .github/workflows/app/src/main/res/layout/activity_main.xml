@@ -18,7 +18,7 @@
             android:textSize="22sp"
             android:textStyle="bold" />
 
-        <!-- ПРЕВЬЮ В РЕАЛЬНОМ ВРЕМЕНИ -->
+        <!-- ПРЕВЬЮ -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -94,11 +94,49 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- СТИЛЬ ВИДЖЕТА (РАСПОЛОЖЕНИЕ) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Стиль расположения виджета:"
+            android:textColor="#FF8A94A6"
+            android:textSize="13sp" />
+
+        <RadioGroup
+            android:id="@+id/rg_layout_style"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp">
+
+            <RadioButton
+                android:id="@+id/rb_layout_classic"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Классика (аватар + медаль + герои)"
+                android:textColor="#FFF0F2F5"
+                android:checked="true" />
+
+            <RadioButton
+                android:id="@+id/rb_layout_compact"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Компактный (узкая полоска в 1 ряд)"
+                android:textColor="#FFF0F2F5" />
+
+            <RadioButton
+                android:id="@+id/rb_layout_card"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Карточка (вертикальный по центру)"
+                android:textColor="#FFF0F2F5" />
+        </RadioGroup>
+
         <!-- ACCOUNT ID -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="16dp"
             android:text="Steam32 / Account ID:"
             android:textColor="#FF8A94A6"
             android:textSize="13sp" />
@@ -131,7 +169,7 @@
             android:max="100"
             android:progress="85" />
 
-        <!-- ЦВЕТ АКЦЕНТА (РАНГ) -->
+        <!-- ЦВЕТ АКЦЕНТА -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -265,7 +303,7 @@
             android:textColor="#FFF0F2F5"
             android:checked="true" />
 
-        <!-- ВИД ОТОБРАЖЕНИЯ ФОРМЫ -->
+        <!-- ВИД ФОРМЫ -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
