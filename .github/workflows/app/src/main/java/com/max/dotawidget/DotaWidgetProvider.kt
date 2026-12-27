@@ -91,7 +91,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
         views.setOnClickPendingIntent(R.id.ll_heroes, pendingIntent)
 
         val alpha255 = (bgAlphaPercent * 255) / 100
-        views.setInt(R.id.iv_bg, "setImageAlpha", alpha255)
+//        views.setInt(R.id.iv_bg, "setImageAlpha", alpha255)
         views.setTextColor(R.id.tv_rank, Color.parseColor(accentColorHex))
 
         views.setViewVisibility(R.id.iv_avatar, if (showAvatar) View.VISIBLE else View.GONE)
