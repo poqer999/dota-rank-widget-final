@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
@@ -40,9 +41,11 @@ class DotaWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         widgetId: Int
     ) {
-        // 1. Читаем твои настройки из приложения
         val settings = context.getSharedPreferences("dota_prefs", Context.MODE_PRIVATE)
         val accountId = settings.getString("account_id", "1209989684") ?: "1209989684"
+        val bgAlphaPercent = settings.getInt("bg_alpha", 85)
+        val accentColorHex = settings.getString("accent_color", "#FFE54D35") ?: "#FFE54D35"
+        val tapAction = settings.getString("tap_action", "refresh") ?: "refresh"
         val showAvatar = settings.getBoolean("show_avatar", true)
         val showName = settings.getBoolean("show_name", true)
         val showRank = settings.getBoolean("show_rank", true)
@@ -50,30 +53,43 @@ class DotaWidgetProvider : AppWidgetProvider() {
         val showMedal = settings.getBoolean("show_medal", true)
         val sizePreset = settings.getString("size_preset", "medium") ?: "medium"
 
-        // 2. Настраиваем клик по виджету (принудительное обновление)
-        val intent = Intent(context, DotaWidgetProvider::class.java).apply {
-            action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-            val ids = appWidgetManager.getAppWidgetIds(
-                ComponentName(context, DotaWidgetProvider::class.java)
+        val pendingIntent = if (tapAction == "settings") {
+            val openSettings = Intent(context, MainActivity::class.java)
+            PendingIntent.getActivity(
+                context, 1, openSettings,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+        } else {
+            val refreshIntent = Intent(context, DotaWidgetProvider::class.java).apply {
+                action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                val ids = appWidgetManager.getAppWidgetIds(
+                    ComponentName(context, DotaWidgetProvider::class.java)
+                )
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+            }
+            PendingIntent.getBroadcast(
+                context, 0, refreshIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
         }
-        val pendingIntent = PendingIntent.getBroadcast(
-            context, 0, intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
 
         val views = RemoteViews(context.packageName, R.layout.widget_dota)
         views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
-        // 3. Применяем видимость элементов по чекбоксам
+        // Применяем прозрачность фона
+        val alpha255 = (bgAlphaPercent * 255) / 100
+        views.setInt(R.id.widget_root, "setBackgroundColor", Color.argb(alpha255, 18, 21, 28))
+
+        // Применяем цвет ранга
+        views.setTextColor(R.id.tv_rank, Color.parseColor(accentColorHex))
+
+        // Видимость блоков
         views.setViewVisibility(R.id.iv_avatar, if (showAvatar) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.tv_name, if (showName) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.tv_rank, if (showRank) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.tv_stats, if (showStats) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.iv_medal, if (showMedal) View.VISIBLE else View.GONE)
-
-        // 4. Применяем размер шрифтов
+        // Размер шрифтов
         val (nameSp, rankSp, statsSp) = when (sizePreset) {
             "small" -> Triple(9f, 15f, 9f)
             "large" -> Triple(13f, 23f, 13f)
@@ -83,7 +99,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
         views.setTextViewTextSize(R.id.tv_rank, TypedValue.COMPLEX_UNIT_SP, rankSp)
         views.setTextViewTextSize(R.id.tv_stats, TypedValue.COMPLEX_UNIT_SP, statsSp)
 
-        // 5. Показываем кэш, пока идёт запрос
+        // Кэш
         val cache = context.getSharedPreferences("dota_cache", Context.MODE_PRIVATE)
         views.setTextViewText(R.id.tv_name, cache.getString("name", "AMANE MISA"))
         views.setTextViewText(R.id.tv_rank, cache.getString("rank", "Обновление..."))
@@ -106,7 +122,6 @@ class DotaWidgetProvider : AppWidgetProvider() {
 
         appWidgetManager.updateAppWidget(widgetId, views)
 
-        // 6. Загружаем свежие данные из OpenDota
         thread {
             try {
                 val playerJson = getJson("https://api.opendota.com/api/players/$accountId")
@@ -152,7 +167,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
                             saveBitmap(context, "medal.png", bmp)
                             views.setImageViewBitmap(R.id.iv_medal, bmp)
                         }
-                    }
+    }
                     if (medal in 1..7 && stars in 1..5) {
                         val starUrl = "https://www.opendota.com/assets/images/dota2/rank_icons/rank_star_$stars.png"
                         downloadBitmap(starUrl)?.let { bmp ->
@@ -171,6 +186,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
             }
         }
     }
+
     private fun getJson(urlStr: String): JSONObject {
         val conn = URL(urlStr).openConnection() as HttpURLConnection
         conn.requestMethod = "GET"
