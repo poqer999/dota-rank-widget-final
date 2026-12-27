@@ -438,4 +438,8 @@ class DotaWidgetProvider : AppWidgetProvider() {
             6 -> "Ancient"
             7 -> "Divine"
             8 -> "Immortal"
-            else ->
+            else -> "Unranked"
+        }
+        return if (medal == 8 || stars == 0) name else "$name [$stars]"
+    }    
+}
