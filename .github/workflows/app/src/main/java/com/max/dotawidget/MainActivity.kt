@@ -42,6 +42,8 @@ class MainActivity : Activity() {
         val cbRank = findViewById<CheckBox>(R.id.cb_rank)
         val cbStats = findViewById<CheckBox>(R.id.cb_stats)
         val cbMedal = findViewById<CheckBox>(R.id.cb_medal)
+        val cbRecent = findViewById<CheckBox>(R.id.cb_recent)
+        val cbHeroes = findViewById<CheckBox>(R.id.cb_heroes)
         val rgSize = findViewById<RadioGroup>(R.id.rg_size)
         val btnSave = findViewById<Button>(R.id.btn_save)
 
@@ -69,6 +71,8 @@ class MainActivity : Activity() {
         cbRank.isChecked = prefs.getBoolean("show_rank", true)
         cbStats.isChecked = prefs.getBoolean("show_stats", true)
         cbMedal.isChecked = prefs.getBoolean("show_medal", true)
+        cbRecent.isChecked = prefs.getBoolean("show_recent", true)
+        cbHeroes.isChecked = prefs.getBoolean("show_heroes", true)
 
         when (prefs.getString("size_preset", "medium")) {
             "small" -> rgSize.check(R.id.rb_small)
@@ -145,6 +149,8 @@ class MainActivity : Activity() {
                 .putBoolean("show_medal", cbMedal.isChecked)
                 .putString("size_preset", sizePreset)
                 .apply()
+                .putBoolean("show_recent", cbRecent.isChecked)
+                .putBoolean("show_heroes", cbHeroes.isChecked)
 
             val manager = AppWidgetManager.getInstance(this)
             val ids = manager.getAppWidgetIds(ComponentName(this, DotaWidgetProvider::class.java))
