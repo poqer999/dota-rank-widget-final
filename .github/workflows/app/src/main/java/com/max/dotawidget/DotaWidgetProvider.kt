@@ -53,6 +53,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
         val showStats = settings.getBoolean("show_stats", true)
         val showMedal = settings.getBoolean("show_medal", true)
         val showRecent = settings.getBoolean("show_recent", true)
+        val formStyle = settings.getString("form_style", "text") ?: "text"
         val showHeroes = settings.getBoolean("show_heroes", true)
         val sizePreset = settings.getString("size_preset", "medium") ?: "medium"
 
@@ -85,7 +86,6 @@ class DotaWidgetProvider : AppWidgetProvider() {
         }
 
         val views = RemoteViews(context.packageName, R.layout.widget_dota)
-        // Вешаем клик и на корень, и на фон, и на блок героев, чтобы HyperOS точно его поймал
         views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
         views.setOnClickPendingIntent(R.id.iv_bg, pendingIntent)
         views.setOnClickPendingIntent(R.id.ll_heroes, pendingIntent)
@@ -100,6 +100,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
         views.setViewVisibility(R.id.tv_stats, if (showStats) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.iv_medal, if (showMedal) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.tv_recent, if (showRecent) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.iv_form_graph, if (showRecent && formStyle != "text") View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.ll_heroes, if (showHeroes) View.VISIBLE else View.GONE)
 
         val (nameSp, rankSp, statsSp) = when (sizePreset) {
@@ -126,6 +127,9 @@ class DotaWidgetProvider : AppWidgetProvider() {
         } else {
             views.setViewVisibility(R.id.iv_star, View.GONE)
         }
+        if (showRecent && formStyle != "text") {
+            loadCachedBitmap(context, "form_graph.png")?.let { views.setImageViewBitmap(R.id.iv_form_graph, it) }
+        }
         if (showHeroes) {
             val hIds = intArrayOf(R.id.iv_hero1, R.id.iv_hero2, R.id.iv_hero3)
             val tIds = intArrayOf(R.id.tv_hero1, R.id.tv_hero2, R.id.tv_hero3)
@@ -141,7 +145,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
             var avatarUrl = ""
             var rankTier = 0
 
-            // ЭТАП 1: Профиль и общий W/L (самое быстрое)
+            // ЭТАП 1: Профиль и общий W/L
             try {
                 val playerJson = JSONObject(getText("https://api.opendota.com/api/players/$accountId"))
                 val wlJson = JSONObject(getText("https://api.opendota.com/api/players/$accountId/wl"))
@@ -203,7 +207,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
                 appWidgetManager.updateAppWidget(widgetId, views)
             } catch (_: Exception) {}
 
-            // ЭТАП 3: Форма за 20 игр и стрик
+            // ЭТАП 3: Форма за 20 игр + стрик + точки/график
             if (showRecent) {
                 try {
                     val recentArr = JSONArray(getText("https://api.opendota.com/api/players/$accountId/recentMatches"))
@@ -212,6 +216,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
                     var streak = 0
                     var streakType = ""
                     var streakActive = true
+                    val results = ArrayList<Boolean>()
 
                     val count = minOf(20, recentArr.length())
                     for (i in 0 until count) {
@@ -220,6 +225,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
                         val radiantWin = m.optBoolean("radiant_win", false)
                         val isRadiant = playerSlot < 128
                         val won = (isRadiant && radiantWin) || (!isRadiant && !radiantWin)
+                        results.add(won)
                         if (won) rWin++ else rLose++
 
                         if (streakActive) {
@@ -237,6 +243,21 @@ class DotaWidgetProvider : AppWidgetProvider() {
                     val recentText = "Last $count: ${rWin}W-${rLose}L  •  Streak: $streak$streakType"
                     cache.edit().putString("recent", recentText).apply()
                     views.setTextViewText(R.id.tv_recent, recentText)
+
+                    if (formStyle == "dots") {
+                        val bmp = drawFormDots(results)
+                        saveBitmap(context, "form_graph.png", bmp)
+                        views.setViewVisibility(R.id.iv_form_graph, View.VISIBLE)
+                        views.setImageViewBitmap(R.id.iv_form_graph, bmp)
+                    } else if (formStyle == "sparkline") {
+                        val bmp = drawSparkline(results, Color.parseColor(accentColorHex))
+                        saveBitmap(context, "form_graph.png", bmp)
+                        views.setViewVisibility(R.id.iv_form_graph, View.VISIBLE)
+                        views.setImageViewBitmap(R.id.iv_form_graph, bmp)
+                    } else {
+                        views.setViewVisibility(R.id.iv_form_graph, View.GONE)
+                    }
+
                     appWidgetManager.updateAppWidget(widgetId, views)
                 } catch (_: Exception) {}
             }
@@ -295,6 +316,73 @@ class DotaWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    private fun drawFormDots(results: List<Boolean>): Bitmap {
+        val width = 320
+        val height = 36
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        val ordered = results.reversed()
+        val n = ordered.size
+        if (n == 0) return bmp
+
+        val gap = 4f
+        val radius = minOf(((width - gap * (n - 1)) / n) / 2f, 6.5f)
+        val step = radius * 2f + gap
+        val cy = height / 2f
+
+        for (i in 0 until n) {
+            paint.color = if (ordered[i]) Color.parseColor("#FF4CAF50") else Color.parseColor("#FFE54D35")
+            val cx = radius + i * step
+            canvas.drawCircle(cx, cy, radius, paint)
+        }
+        return bmp
+    }
+
+    private fun drawSparkline(results: List<Boolean>, lineColor: Int): Bitmap {
+        val width = 320
+        val height = 36
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+
+        val ordered = results.reversed()
+        if (ordered.size < 2) return bmp
+
+        val points = ArrayList<Float>()
+        var score = 0f
+        var minScore = 0f
+        var maxScore = 0f
+        for (won in ordered) {
+            score += if (won) 1f else -1f
+            points.add(score)
+            if (score < minScore) minScore = score
+            if (score > maxScore) maxScore = score
+        }
+
+        val range = maxOf(maxScore - minScore, 1f)
+        val pad = 6f
+        val drawW = width - pad * 2
+        val drawH = height - pad * 2
+
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = lineColor
+            strokeWidth = 3.5f
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+
+        for (i in 0 until points.size - 1) {
+            val x1 = pad + (i.toFloat() / (points.size - 1)) * drawW
+            val y1 = pad + drawH - ((points[i] - minScore) / range) * drawH
+            val x2 = pad + ((i + 1).toFloat() / (points.size - 1)) * drawW
+            val y2 = pad + drawH - ((points[i + 1] - minScore) / range) * drawH
+            canvas.drawLine(x1, y1, x2, y2, paint)
+        }
+        return bmp
+    }
+
     private fun getText(urlStr: String): String {
         val conn = URL(urlStr).openConnection() as HttpURLConnection
         conn.requestMethod = "GET"
@@ -350,8 +438,4 @@ class DotaWidgetProvider : AppWidgetProvider() {
             6 -> "Ancient"
             7 -> "Divine"
             8 -> "Immortal"
-            else -> "Unranked"
-        }
-        return if (medal == 8 || stars == 0) name else "$name [$stars]"
-    }
-}
+            else ->
