@@ -41,58 +41,60 @@ class MainActivity : Activity() {
         } else {
             val medalFile = File(filesDir, "medal.png")
             val starFile = File(filesDir, "star.png")
-            if (!medalFile.exists()) {
-                introOverlay.visibility = View.GONE
+            val medalBitmap = if (medalFile.exists()) {
+                BitmapFactory.decodeFile(medalFile.absolutePath)
             } else {
-                val medalBitmap = BitmapFactory.decodeFile(medalFile.absolutePath)
-                if (medalBitmap == null) {
-                    introOverlay.visibility = View.GONE
-                } else {
-                    introMedal.setImageBitmap(medalBitmap)
-                    if (starFile.exists()) {
-                        val starBitmap = BitmapFactory.decodeFile(starFile.absolutePath)
-                        if (starBitmap != null) {
-                            introStar.setImageBitmap(starBitmap)
-                            introStar.visibility = View.VISIBLE
-                        } else {
-                            introStar.visibility = View.GONE
-                        }
+                null
+            }
+
+            if (medalBitmap != null) {
+                introMedal.setImageBitmap(medalBitmap)
+                if (starFile.exists()) {
+                    val starBitmap = BitmapFactory.decodeFile(starFile.absolutePath)
+                    if (starBitmap != null) {
+                        introStar.setImageBitmap(starBitmap)
+                        introStar.visibility = View.VISIBLE
                     } else {
                         introStar.visibility = View.GONE
                     }
-
-                    introMedalBox.alpha = 0f
-                    introMedalBox.scaleX = 0.5f
-                    introMedalBox.scaleY = 0.5f
-
-                    introMedalBox.animate()
-                        .alpha(1f)
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(750)
-                        .setInterpolator(OvershootInterpolator(1.1f))
-
-                    val hideIntroRunnable = Runnable {
-                        introTop.animate().translationY(-introTop.height.toFloat()).setDuration(800).setInterpolator(DecelerateInterpolator(1.5f))
-                        introBottom.animate().translationY(introBottom.height.toFloat()).setDuration(800).setInterpolator(DecelerateInterpolator(1.5f))
-                        introMedalBox.animate()
-                            .alpha(0f)
-                            .scaleX(1.15f)
-                            .scaleY(1.15f)
-                            .setDuration(550)
-                            .withEndAction { introOverlay.visibility = View.GONE }
-                    }
-
-                    introOverlay.postDelayed(hideIntroRunnable, 1350)
-
-                    introOverlay.setOnClickListener {
-                        introOverlay.removeCallbacks(hideIntroRunnable)
-                        introTop.animate().cancel()
-                        introBottom.animate().cancel()
-                        introMedalBox.animate().cancel()
-                        introOverlay.visibility = View.GONE
-                    }
+                } else {
+                    introStar.visibility = View.GONE
                 }
+            } else {
+                introMedal.setImageResource(R.mipmap.ic_launcher)
+                introStar.visibility = View.GONE
+            }
+
+            introMedalBox.alpha = 0f
+            introMedalBox.scaleX = 0.5f
+            introMedalBox.scaleY = 0.5f
+
+            introMedalBox.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(750)
+                .setInterpolator(OvershootInterpolator(1.1f))
+
+            val hideIntroRunnable = Runnable {
+                introTop.animate().translationY(-introTop.height.toFloat()).setDuration(800).setInterpolator(DecelerateInterpolator(1.5f))
+                introBottom.animate().translationY(introBottom.height.toFloat()).setDuration(800).setInterpolator(DecelerateInterpolator(1.5f))
+                introMedalBox.animate()
+                    .alpha(0f)
+                    .scaleX(1.15f)
+                    .scaleY(1.15f)
+                    .setDuration(550)
+                    .withEndAction { introOverlay.visibility = View.GONE }
+            }
+
+            introOverlay.postDelayed(hideIntroRunnable, 1350)
+
+            introOverlay.setOnClickListener {
+                introOverlay.removeCallbacks(hideIntroRunnable)
+                introTop.animate().cancel()
+                introBottom.animate().cancel()
+                introMedalBox.animate().cancel()
+                introOverlay.visibility = View.GONE
             }
         }
 
