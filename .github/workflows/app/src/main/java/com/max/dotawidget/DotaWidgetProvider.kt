@@ -56,8 +56,6 @@ class DotaWidgetProvider : AppWidgetProvider() {
         val formStyle = settings.getString("form_style", "text") ?: "text"
         val showHeroes = settings.getBoolean("show_heroes", true)
         val enableFlip = settings.getBoolean("enable_flip", true)
-        val enableShine = settings.getBoolean("enable_medal_shine", true)
-        val enableWobble = settings.getBoolean("enable_medal_wobble", true)
         val sizePreset = settings.getString("size_preset", "medium") ?: "medium"
 
         val pendingIntent = if (tapAction == "settings") {
@@ -108,7 +106,6 @@ class DotaWidgetProvider : AppWidgetProvider() {
         views.setViewVisibility(R.id.tv_rank, if (showRank) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.tv_stats, if (showStats) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.iv_medal, if (showMedal) View.VISIBLE else View.GONE)
-        views.setViewVisibility(R.id.iv_medal_shine, if (showMedal && enableShine) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.tv_recent, if (showRecent) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.iv_form_graph, if (showRecent && formStyle != "text") View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.ll_heroes, if (showHeroes) View.VISIBLE else View.GONE)
@@ -143,24 +140,14 @@ class DotaWidgetProvider : AppWidgetProvider() {
         if (showMedal) {
             loadCachedBitmap(context, "medal.png")?.let {
                 views.setImageViewBitmap(R.id.iv_medal, it)
-                views.setImageViewBitmap(R.id.iv_medal_shine, drawMedalShine(it))
-                views.setImageViewBitmap(R.id.iv_medal_p1, it)
-                views.setImageViewBitmap(R.id.iv_medal_p2, it)
             }
-            views.setViewVisibility(R.id.iv_medal_shine, if (enableShine) View.VISIBLE else View.GONE)
             val star = loadCachedBitmap(context, "star.png")
             views.setViewVisibility(R.id.iv_star, if (star != null) View.VISIBLE else View.GONE)
-            views.setViewVisibility(R.id.iv_star_shine, if (star != null && enableShine) View.VISIBLE else View.GONE)
             star?.let {
                 views.setImageViewBitmap(R.id.iv_star, it)
-                views.setImageViewBitmap(R.id.iv_star_shine, drawMedalShine(it))
-                views.setImageViewBitmap(R.id.iv_star_p1, it)
-                views.setImageViewBitmap(R.id.iv_star_p2, it)
             }
         } else {
             views.setViewVisibility(R.id.iv_star, View.GONE)
-            views.setViewVisibility(R.id.iv_star_shine, View.GONE)
-            views.setViewVisibility(R.id.iv_medal_shine, View.GONE)
         }
         if (showRecent && formStyle != "text") {
             loadCachedBitmap(context, "form_graph.png")?.let { views.setImageViewBitmap(R.id.iv_form_graph, it) }
@@ -231,13 +218,6 @@ class DotaWidgetProvider : AppWidgetProvider() {
                         downloadBitmap("https://www.opendota.com/assets/images/dota2/rank_icons/rank_icon_$medal.png")?.let { bmp ->
                             saveBitmap(context, "medal.png", bmp)
                             views.setImageViewBitmap(R.id.iv_medal, bmp)
-                            views.setImageViewBitmap(R.id.iv_medal_shine, drawMedalShine(bmp))
-                            views.setImageViewBitmap(R.id.iv_medal_p1, bmp)
-                            views.setImageViewBitmap(R.id.iv_medal_p2, bmp)
-                            views.setViewVisibility(R.id.iv_medal_shine, if (enableShine) View.VISIBLE else View.GONE)
-                            if (enableShine) {
-                                views.setImageViewBitmap(R.id.iv_medal_shine, drawMedalShine(bmp))
-                            }
                         }
                     }
                     if (medal in 1..7 && stars in 1..5) {
@@ -245,17 +225,10 @@ class DotaWidgetProvider : AppWidgetProvider() {
                             saveBitmap(context, "star.png", bmp)
                             views.setViewVisibility(R.id.iv_star, View.VISIBLE)
                             views.setImageViewBitmap(R.id.iv_star, bmp)
-                            views.setViewVisibility(R.id.iv_star_shine, if (enableShine) View.VISIBLE else View.GONE)
-                            if (enableShine) {
-                                views.setImageViewBitmap(R.id.iv_star_shine, drawMedalShine(bmp))
-                            }
-                            views.setImageViewBitmap(R.id.iv_star_p1, bmp)
-                            views.setImageViewBitmap(R.id.iv_star_p2, bmp)
                         }
                     } else {
                         File(context.filesDir, "star.png").delete()
                         views.setViewVisibility(R.id.iv_star, View.GONE)
-                        views.setViewVisibility(R.id.iv_star_shine, View.GONE)
                     }
                 }
                 appWidgetManager.updateAppWidget(widgetId, views)
@@ -506,29 +479,5 @@ class DotaWidgetProvider : AppWidgetProvider() {
             else -> "Unranked"
         }
         return if (medal == 8 || stars == 0) name else "$name [$stars]"
-    }   
-    private fun drawMedalShine(src: Bitmap): Bitmap {
-        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(out)
-        canvas.drawBitmap(src, 0f, 0f, null)
-
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        val shader = android.graphics.LinearGradient(
-            src.width * 0.15f, 0f,
-            src.width * 0.85f, src.height.toFloat(),
-            intArrayOf(
-                Color.TRANSPARENT,
-                Color.argb(140, 255, 255, 255),
-                Color.argb(230, 255, 255, 255),
-                Color.TRANSPARENT
-            ),
-            floatArrayOf(0.40f, 0.48f, 0.52f, 0.60f),
-            android.graphics.Shader.TileMode.CLAMP
-        )
-        paint.shader = shader
-        // Режим SRC_ATOP рисует блик строго поверх непрозрачных пикселей медали
-        paint.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP)
-        canvas.drawRect(0f, 0f, src.width.toFloat(), src.height.toFloat(), paint)
-        return out
     }
 }

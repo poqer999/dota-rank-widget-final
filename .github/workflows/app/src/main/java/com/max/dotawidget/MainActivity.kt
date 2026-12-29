@@ -23,8 +23,6 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        val swShine = findViewById<Switch>(R.id.sw_medal_shine)
-        val swWobble = findViewById<Switch>(R.id.sw_medal_wobble)
 
         val prefs = getSharedPreferences("dota_prefs", Context.MODE_PRIVATE)
 
@@ -85,8 +83,6 @@ class MainActivity : Activity() {
         cbRecent.isChecked = prefs.getBoolean("show_recent", true)
         cbHeroes.isChecked = prefs.getBoolean("show_heroes", true)
         cbFlip.isChecked = prefs.getBoolean("enable_flip", true)
-        swShine.isChecked = prefs.getBoolean("enable_medal_shine", true)
-        swWobble.isChecked = prefs.getBoolean("enable_medal_wobble", true)
         
         when (prefs.getString("form_style", "text")) {
             "dots" -> rgFormStyle.check(R.id.rb_form_dots)
@@ -184,8 +180,6 @@ class MainActivity : Activity() {
                 .putBoolean("show_heroes", cbHeroes.isChecked)
                 .putString("size_preset", sizePreset)
                 .putBoolean("enable_flip", cbFlip.isChecked)
-                .putBoolean("enable_medal_shine", swShine.isChecked)
-                .putBoolean("enable_medal_wobble", swWobble.isChecked)
                 .apply()
 
             val manager = AppWidgetManager.getInstance(this)
