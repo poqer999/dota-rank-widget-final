@@ -61,7 +61,7 @@ class MainActivity : Activity() {
                     introStar.visibility = View.GONE
                 }
             } else {
-                introMedal.setImageResource(R.mipmap.ic_launcher)
+                introMedal.setImageResource(android.R.mipmap.sym_def_app_icon)
                 introStar.visibility = View.GONE
             }
 
