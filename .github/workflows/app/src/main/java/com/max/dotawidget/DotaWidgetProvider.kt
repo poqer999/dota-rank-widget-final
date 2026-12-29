@@ -100,7 +100,7 @@ class DotaWidgetProvider : AppWidgetProvider() {
         views.setOnClickPendingIntent(R.id.ll_heroes, pendingIntent)
 
         val alpha255 = (bgAlphaPercent * 255) / 100
-//        views.setInt(R.id.iv_bg, "setImageAlpha", alpha255)
+        views.setInt(R.id.iv_bg, "setImageAlpha", alpha255)
         views.setTextColor(R.id.tv_rank, Color.parseColor(accentColorHex))
 
         views.setViewVisibility(R.id.iv_avatar, if (showAvatar) View.VISIBLE else View.GONE)
@@ -108,9 +108,15 @@ class DotaWidgetProvider : AppWidgetProvider() {
         views.setViewVisibility(R.id.tv_rank, if (showRank) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.tv_stats, if (showStats) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.iv_medal, if (showMedal) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.iv_medal_shine, if (showMedal && enableShine) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.tv_recent, if (showRecent) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.iv_form_graph, if (showRecent && formStyle != "text") View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.ll_heroes, if (showHeroes) View.VISIBLE else View.GONE)
+        if (!enableWobble) {
+            views.setBoolean(R.id.vf_medal, "setAutoStart", false)
+        } else {
+            views.setBoolean(R.id.vf_medal, "setAutoStart", true)
+        }
         if (layoutStyle == "classic") {
             if (!showHeroes) {
                 views.setViewVisibility(R.id.vf_bottom, View.GONE)
@@ -146,18 +152,20 @@ class DotaWidgetProvider : AppWidgetProvider() {
                 views.setImageViewBitmap(R.id.iv_medal_p1, it)
                 views.setImageViewBitmap(R.id.iv_medal_p2, it)
             }
+            views.setViewVisibility(R.id.iv_medal_shine, if (enableShine) View.VISIBLE else View.GONE)
             val star = loadCachedBitmap(context, "star.png")
             views.setViewVisibility(R.id.iv_star, if (star != null) View.VISIBLE else View.GONE)
-            views.setViewVisibility(R.id.iv_star_shine, if (star != null) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.iv_star_shine, if (star != null && enableShine) View.VISIBLE else View.GONE)
             star?.let {
                 views.setImageViewBitmap(R.id.iv_star, it)
-                views.setImageViewBitmap(R.id.iv_star_shine, it)
+                views.setImageViewBitmap(R.id.iv_star_shine, drawMedalShine(it))
                 views.setImageViewBitmap(R.id.iv_star_p1, it)
                 views.setImageViewBitmap(R.id.iv_star_p2, it)
             }
         } else {
             views.setViewVisibility(R.id.iv_star, View.GONE)
             views.setViewVisibility(R.id.iv_star_shine, View.GONE)
+            views.setViewVisibility(R.id.iv_medal_shine, View.GONE)
         }
         if (showRecent && formStyle != "text") {
             loadCachedBitmap(context, "form_graph.png")?.let { views.setImageViewBitmap(R.id.iv_form_graph, it) }
@@ -231,8 +239,10 @@ class DotaWidgetProvider : AppWidgetProvider() {
                             views.setImageViewBitmap(R.id.iv_medal_shine, drawMedalShine(bmp))
                             views.setImageViewBitmap(R.id.iv_medal_p1, bmp)
                             views.setImageViewBitmap(R.id.iv_medal_p2, bmp)
-                            val shineBmp = if (enableShine) drawMedalShine(bmp) else bmp
-                            views.setImageViewBitmap(R.id.iv_medal_shine, shineBmp)
+                            views.setViewVisibility(R.id.iv_medal_shine, if (enableShine) View.VISIBLE else View.GONE)
+                            if (enableShine) {
+                                views.setImageViewBitmap(R.id.iv_medal_shine, drawMedalShine(bmp))
+                            }
                         }
                     }
                     if (medal in 1..7 && stars in 1..5) {
@@ -240,16 +250,17 @@ class DotaWidgetProvider : AppWidgetProvider() {
                             saveBitmap(context, "star.png", bmp)
                             views.setViewVisibility(R.id.iv_star, View.VISIBLE)
                             views.setImageViewBitmap(R.id.iv_star, bmp)
-                            views.setViewVisibility(R.id.iv_star_shine, View.VISIBLE)
-                            views.setImageViewBitmap(R.id.iv_star_shine, bmp)
+                            views.setViewVisibility(R.id.iv_star_shine, if (enableShine) View.VISIBLE else View.GONE)
+                            if (enableShine) {
+                                views.setImageViewBitmap(R.id.iv_star_shine, drawMedalShine(bmp))
+                            }
                             views.setImageViewBitmap(R.id.iv_star_p1, bmp)
                             views.setImageViewBitmap(R.id.iv_star_p2, bmp)
-                            val shineBmp = if (enableShine) drawMedalShine(bmp) else bmp
-                            views.setImageViewBitmap(R.id.iv_star_shine, shineBmp)
                         }
                     } else {
                         File(context.filesDir, "star.png").delete()
                         views.setViewVisibility(R.id.iv_star, View.GONE)
+                        views.setViewVisibility(R.id.iv_star_shine, View.GONE)
                     }
                 }
                 appWidgetManager.updateAppWidget(widgetId, views)
