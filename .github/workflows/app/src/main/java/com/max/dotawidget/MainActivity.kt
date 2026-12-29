@@ -9,6 +9,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.CheckBox
@@ -68,21 +69,24 @@ class MainActivity : Activity() {
                         .alpha(1f)
                         .scaleX(1f)
                         .scaleY(1f)
-                        .setDuration(350)
-                        .setInterpolator(OvershootInterpolator(1.3f))
+                        .setDuration(650)
+                        .setInterpolator(OvershootInterpolator(1.1f))
 
-                    introOverlay.postDelayed({
-                        introTop.animate().translationY(-introTop.height.toFloat()).setDuration(380)
-                        introBottom.animate().translationY(introBottom.height.toFloat()).setDuration(380)
+                    val hideIntroRunnable = Runnable {
+                        introTop.animate().translationY(-introTop.height.toFloat()).setDuration(650).setInterpolator(DecelerateInterpolator(1.5f))
+                        introBottom.animate().translationY(introBottom.height.toFloat()).setDuration(650).setInterpolator(DecelerateInterpolator(1.5f))
                         introMedalBox.animate()
                             .alpha(0f)
                             .scaleX(1.15f)
                             .scaleY(1.15f)
-                            .setDuration(280)
+                            .setDuration(450)
                             .withEndAction { introOverlay.visibility = View.GONE }
-                    }, 550)
+                    }
+
+                    introOverlay.postDelayed(hideIntroRunnable, 1150)
 
                     introOverlay.setOnClickListener {
+                        introOverlay.removeCallbacks(hideIntroRunnable)
                         introTop.animate().cancel()
                         introBottom.animate().cancel()
                         introMedalBox.animate().cancel()
