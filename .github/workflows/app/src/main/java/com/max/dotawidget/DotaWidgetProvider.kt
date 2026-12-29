@@ -112,11 +112,6 @@ class DotaWidgetProvider : AppWidgetProvider() {
         views.setViewVisibility(R.id.tv_recent, if (showRecent) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.iv_form_graph, if (showRecent && formStyle != "text") View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.ll_heroes, if (showHeroes) View.VISIBLE else View.GONE)
-        if (!enableWobble) {
-            views.setBoolean(R.id.vf_medal, "setAutoStart", false)
-        } else {
-            views.setBoolean(R.id.vf_medal, "setAutoStart", true)
-        }
         if (layoutStyle == "classic") {
             if (!showHeroes) {
                 views.setViewVisibility(R.id.vf_bottom, View.GONE)
