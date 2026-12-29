@@ -5,24 +5,92 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import android.widget.Switch
+import java.io.File
 
 class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        val introOverlay = findViewById<View>(R.id.intro_overlay)
+        val introTop = findViewById<View>(R.id.intro_top)
+        val introBottom = findViewById<View>(R.id.intro_bottom)
+        val introMedalBox = findViewById<View>(R.id.intro_medal_box)
+        val introMedal = findViewById<ImageView>(R.id.intro_medal)
+        val introStar = findViewById<ImageView>(R.id.intro_star)
+
+        if (savedInstanceState != null) {
+            introOverlay.visibility = View.GONE
+        } else {
+            val medalFile = File(filesDir, "medal.png")
+            val starFile = File(filesDir, "star.png")
+            if (!medalFile.exists()) {
+                introOverlay.visibility = View.GONE
+            } else {
+                val medalBitmap = BitmapFactory.decodeFile(medalFile.absolutePath)
+                if (medalBitmap == null) {
+                    introOverlay.visibility = View.GONE
+                } else {
+                    introMedal.setImageBitmap(medalBitmap)
+                    if (starFile.exists()) {
+                        val starBitmap = BitmapFactory.decodeFile(starFile.absolutePath)
+                        if (starBitmap != null) {
+                            introStar.setImageBitmap(starBitmap)
+                            introStar.visibility = View.VISIBLE
+                        } else {
+                            introStar.visibility = View.GONE
+                        }
+                    } else {
+                        introStar.visibility = View.GONE
+                    }
+
+                    introMedalBox.alpha = 0f
+                    introMedalBox.scaleX = 0.5f
+                    introMedalBox.scaleY = 0.5f
+
+                    introMedalBox.animate()
+                        .alpha(1f)
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(350)
+                        .setInterpolator(OvershootInterpolator(1.3f))
+
+                    introOverlay.postDelayed({
+                        introTop.animate().translationY(-introTop.height.toFloat()).setDuration(380)
+                        introBottom.animate().translationY(introBottom.height.toFloat()).setDuration(380)
+                        introMedalBox.animate()
+                            .alpha(0f)
+                            .scaleX(1.15f)
+                            .scaleY(1.15f)
+                            .setDuration(280)
+                            .withEndAction { introOverlay.visibility = View.GONE }
+                    }, 550)
+
+                    introOverlay.setOnClickListener {
+                        introTop.animate().cancel()
+                        introBottom.animate().cancel()
+                        introMedalBox.animate().cancel()
+                        introOverlay.visibility = View.GONE
+                    }
+                }
+            }
+        }
 
         val prefs = getSharedPreferences("dota_prefs", Context.MODE_PRIVATE)
 
