@@ -69,21 +69,21 @@ class MainActivity : Activity() {
                         .alpha(1f)
                         .scaleX(1f)
                         .scaleY(1f)
-                        .setDuration(650)
+                        .setDuration(750)
                         .setInterpolator(OvershootInterpolator(1.1f))
 
                     val hideIntroRunnable = Runnable {
-                        introTop.animate().translationY(-introTop.height.toFloat()).setDuration(650).setInterpolator(DecelerateInterpolator(1.5f))
-                        introBottom.animate().translationY(introBottom.height.toFloat()).setDuration(650).setInterpolator(DecelerateInterpolator(1.5f))
+                        introTop.animate().translationY(-introTop.height.toFloat()).setDuration(800).setInterpolator(DecelerateInterpolator(1.5f))
+                        introBottom.animate().translationY(introBottom.height.toFloat()).setDuration(800).setInterpolator(DecelerateInterpolator(1.5f))
                         introMedalBox.animate()
                             .alpha(0f)
                             .scaleX(1.15f)
                             .scaleY(1.15f)
-                            .setDuration(450)
+                            .setDuration(550)
                             .withEndAction { introOverlay.visibility = View.GONE }
                     }
 
-                    introOverlay.postDelayed(hideIntroRunnable, 1150)
+                    introOverlay.postDelayed(hideIntroRunnable, 1350)
 
                     introOverlay.setOnClickListener {
                         introOverlay.removeCallbacks(hideIntroRunnable)
