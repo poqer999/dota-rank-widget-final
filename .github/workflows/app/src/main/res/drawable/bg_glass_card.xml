@@ -1,16 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Слой 1: Внешний тонкий кант (свет на нижней/правой грани) -->
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="20dp"/>
             <gradient
                 android:type="linear"
                 android:angle="135"
-                android:startColor="#33FFFFFF"
-                android:centerColor="#10FFFFFF"
-                android:endColor="#05FFFFFF" />
+                android:startColor="#05FFFFFF"
+                android:centerColor="#08FFFFFF"
+                android:endColor="#2BFFFFFF" />
         </shape>
     </item>
+
+    <!-- Слой 2: Основная заливка ниши -->
+    <item
+        android:left="1dp"
+        android:top="1dp"
+        android:right="1dp"
+        android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="19dp"/>
+            <solid android:color="#D9090B10" />
+        </shape>
+    </item>
+
+    <!-- Слой 3: Внутренняя тень сверху -->
     <item
         android:left="1dp"
         android:top="1dp"
@@ -20,9 +35,27 @@
             <corners android:radius="19dp"/>
             <gradient
                 android:type="linear"
-                android:angle="135"
-                android:startColor="#B80E1117"
-                android:endColor="#A60A0D12" />
+                android:angle="270"
+                android:startColor="#80000000"
+                android:centerColor="#20000000"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+
+    <!-- Слой 4: Внутренняя тень слева -->
+    <item
+        android:left="1dp"
+        android:top="1dp"
+        android:right="1dp"
+        android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="19dp"/>
+            <gradient
+                android:type="linear"
+                android:angle="0"
+                android:startColor="#66000000"
+                android:centerColor="#18000000"
+                android:endColor="#00000000" />
         </shape>
     </item>
 </layer-list>
