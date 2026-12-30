@@ -1,60 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Слой 1: Внешний тонкий кант (свет на нижней/правой грани) -->
+    <!-- Слой 1: Внешняя кромка-линза -->
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="20dp"/>
+            <corners android:radius="22dp"/>
             <gradient
                 android:type="linear"
                 android:angle="135"
-                android:startColor="#08FFFFFF"
-                android:centerColor="#10FFFFFF"
-                android:endColor="#38FFFFFF" />
+                android:startColor="#66FFFFFF"
+                android:centerColor="#14FFFFFF"
+                android:endColor="#40E54D35" />
         </shape>
     </item>
 
-    <!-- Слой 2: Основная заливка ниши -->
+    <!-- Слой 2: Тёмное полупрозрачное нутро -->
     <item
-        android:left="1dp"
-        android:top="1dp"
-        android:right="1dp"
-        android:bottom="1dp">
+        android:left="1.5dp"
+        android:top="1.5dp"
+        android:right="1.5dp"
+        android:bottom="1.5dp">
         <shape android:shape="rectangle">
-            <corners android:radius="19dp"/>
-            <solid android:color="#660C0F16" />
+            <corners android:radius="20.5dp"/>
+            <gradient
+                android:type="linear"
+                android:angle="135"
+                android:startColor="#73151923"
+                android:endColor="#520A0C12" />
         </shape>
     </item>
 
-    <!-- Слой 3: Внутренняя тень сверху -->
+    <!-- Слой 3: Верхний стеклянный блик -->
     <item
-        android:left="1dp"
-        android:top="1dp"
-        android:right="1dp"
-        android:bottom="1dp">
+        android:left="1.5dp"
+        android:top="1.5dp"
+        android:right="1.5dp"
+        android:bottom="1.5dp">
         <shape android:shape="rectangle">
-            <corners android:radius="19dp"/>
+            <corners android:radius="20.5dp"/>
             <gradient
                 android:type="linear"
                 android:angle="270"
-                android:startColor="#45000000"
-                android:centerColor="#12000000"
-                android:endColor="#00000000" />
-        </shape>
-    </item>
-
-    <!-- Слой 4: Внутренняя тень слева -->
-    <item
-        android:left="1dp"
-        android:top="1dp"
-        android:right="1dp"
-        android:bottom="1dp">
-        <shape android:shape="rectangle">
-            <corners android:radius="19dp"/>
-            <gradient
-                android:type="linear"
-                android:angle="0"
-                android:startColor="#33000000"
-                android:centerColor="#0C000000"
+                android:startColor="#26FFFFFF"
+                android:centerColor="#06FFFFFF"
                 android:endColor="#00000000" />
         </shape>
     </item>

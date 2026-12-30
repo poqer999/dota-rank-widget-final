@@ -86,10 +86,13 @@
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="10dp"
+                        android:paddingHorizontal="4dp"
                         android:paddingVertical="10dp"
                         android:text="Классика"
                         android:textColor="#FFF0F2F5"
+                        android:textSize="13sp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:checked="true" />
 
                     <RadioButton
@@ -101,10 +104,13 @@
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="10dp"
+                        android:paddingHorizontal="4dp"
                         android:paddingVertical="10dp"
-                        android:text="Компактный"
-                        android:textColor="#FFF0F2F5" />
+                        android:text="Компакт"
+                        android:textColor="#FFF0F2F5"
+                        android:textSize="13sp"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
 
                     <RadioButton
                         android:id="@+id/rb_layout_card"
@@ -115,10 +121,13 @@
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="10dp"
+                        android:paddingHorizontal="4dp"
                         android:paddingVertical="10dp"
                         android:text="Карточка"
-                        android:textColor="#FFF0F2F5" />
+                        android:textColor="#FFF0F2F5"
+                        android:textSize="13sp"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
                 </RadioGroup>
             </LinearLayout>
 
@@ -364,15 +373,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="Форма за 20 игр"
+                    android:text="Последние 20 игр"
                     android:textColor="#FFF0F2F5" />
 
-                <!-- ВИД ФОРМЫ -->
+                <!-- ИСТОРИЯ ПОСЛЕДНИХ 20 ИГР -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Вид формы"
+                    android:text="История последних 20 игр"
                     android:textColor="#FF8A94A6"
                     android:textSize="13sp" />
 

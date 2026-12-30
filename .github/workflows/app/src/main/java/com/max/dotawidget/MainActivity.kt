@@ -100,24 +100,26 @@ class MainActivity : Activity() {
             introCenterBox.scaleY = 0.5f
 
             introCenterBox.animate()
+                .withLayer()
                 .alpha(1f)
                 .scaleX(1f)
                 .scaleY(1f)
-                .setDuration(750)
-                .setInterpolator(OvershootInterpolator(1.1f))
+                .setDuration(850)
+                .setInterpolator(OvershootInterpolator(1.08f))
 
             val hideIntroRunnable = Runnable {
-                introTop.animate().translationY(-introTop.height.toFloat()).setDuration(800).setInterpolator(DecelerateInterpolator(1.5f))
-                introBottom.animate().translationY(introBottom.height.toFloat()).setDuration(800).setInterpolator(DecelerateInterpolator(1.5f))
-                introCenterBox.animate()
-                    .alpha(0f)
-                    .scaleX(1.15f)
-                    .scaleY(1.15f)
-                    .setDuration(550)
+                introTop.animate().withLayer().translationY(-introTop.height.toFloat()).setDuration(1050).setInterpolator(DecelerateInterpolator(1.6f))
                     .withEndAction { introOverlay.visibility = View.GONE }
+                introBottom.animate().withLayer().translationY(introBottom.height.toFloat()).setDuration(1050).setInterpolator(DecelerateInterpolator(1.6f))
+                introCenterBox.animate().withLayer()
+                    .alpha(0f)
+                    .scaleX(1.08f)
+                    .scaleY(1.08f)
+                    .setDuration(750)
+                    .setInterpolator(DecelerateInterpolator(1.5f))
             }
 
-            introOverlay.postDelayed(hideIntroRunnable, 1350)
+            introOverlay.postDelayed(hideIntroRunnable, 1650)
 
             introOverlay.setOnClickListener {
                 introOverlay.removeCallbacks(hideIntroRunnable)
