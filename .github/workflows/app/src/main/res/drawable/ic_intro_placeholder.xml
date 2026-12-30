@@ -1,0 +1,28 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- Тёмный фон внутри ромба с красной обводкой -->
+    <path
+        android:fillColor="#FF151922"
+        android:strokeColor="#FFE54D35"
+        android:strokeWidth="3"
+        android:pathData="M50,5 L95,50 L50,95 L5,50 Z" />
+
+    <!-- Внутренний стилизованный ромб / диагональные линии (отсылка к Dota) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFE54D35"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M50,25 L75,50 L50,75 L25,50 Z" />
+
+    <path
+        android:strokeColor="#FFE54D35"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M35,35 L65,65 M65,35 L35,65" />
+
+</vector>

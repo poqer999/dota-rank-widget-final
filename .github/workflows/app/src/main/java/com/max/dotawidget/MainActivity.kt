@@ -32,6 +32,8 @@ class MainActivity : Activity() {
         val introOverlay = findViewById<View>(R.id.intro_overlay)
         val introTop = findViewById<View>(R.id.intro_top)
         val introBottom = findViewById<View>(R.id.intro_bottom)
+        val introCenterBox = findViewById<View>(R.id.intro_center_box)
+        val introLabel = findViewById<TextView>(R.id.intro_label)
         val introMedalBox = findViewById<View>(R.id.intro_medal_box)
         val introMedal = findViewById<ImageView>(R.id.intro_medal)
         val introStar = findViewById<ImageView>(R.id.intro_star)
@@ -61,15 +63,31 @@ class MainActivity : Activity() {
                     introStar.visibility = View.GONE
                 }
             } else {
-                introMedal.setImageResource(android.R.mipmap.sym_def_app_icon)
+                introMedal.setImageResource(R.drawable.ic_intro_placeholder)
                 introStar.visibility = View.GONE
             }
 
-            introMedalBox.alpha = 0f
-            introMedalBox.scaleX = 0.5f
-            introMedalBox.scaleY = 0.5f
+            val prefs = getSharedPreferences("dota_prefs", Context.MODE_PRIVATE)
+            val cachePrefs = getSharedPreferences("dota_cache", Context.MODE_PRIVATE)
+            val playerName = prefs.getString("player_name", "")?.trim()?.ifEmpty { null }
+                ?: cachePrefs.getString("player_name", "")?.trim()?.ifEmpty { null }
+                ?: cachePrefs.getString("name", "")?.trim()?.ifEmpty { null }
+            val rankText = prefs.getString("rank_text", "")?.trim()?.ifEmpty { null }
+                ?: cachePrefs.getString("rank_text", "")?.trim()?.ifEmpty { null }
+                ?: cachePrefs.getString("rank", "")?.trim()?.ifEmpty { null }
 
-            introMedalBox.animate()
+            introLabel.text = when {
+                playerName != null && rankText != null -> "$playerName • $rankText"
+                playerName != null -> playerName
+                rankText != null -> rankText
+                else -> "DOTA WIDGET"
+            }
+
+            introCenterBox.alpha = 0f
+            introCenterBox.scaleX = 0.5f
+            introCenterBox.scaleY = 0.5f
+
+            introCenterBox.animate()
                 .alpha(1f)
                 .scaleX(1f)
                 .scaleY(1f)
@@ -79,7 +97,7 @@ class MainActivity : Activity() {
             val hideIntroRunnable = Runnable {
                 introTop.animate().translationY(-introTop.height.toFloat()).setDuration(800).setInterpolator(DecelerateInterpolator(1.5f))
                 introBottom.animate().translationY(introBottom.height.toFloat()).setDuration(800).setInterpolator(DecelerateInterpolator(1.5f))
-                introMedalBox.animate()
+                introCenterBox.animate()
                     .alpha(0f)
                     .scaleX(1.15f)
                     .scaleY(1.15f)
@@ -93,7 +111,7 @@ class MainActivity : Activity() {
                 introOverlay.removeCallbacks(hideIntroRunnable)
                 introTop.animate().cancel()
                 introBottom.animate().cancel()
-                introMedalBox.animate().cancel()
+                introCenterBox.animate().cancel()
                 introOverlay.visibility = View.GONE
             }
         }
