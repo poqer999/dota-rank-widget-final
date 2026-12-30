@@ -74,45 +74,50 @@
                     android:id="@+id/rg_layout_style"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp">
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
 
                     <RadioButton
                         android:id="@+id/rb_layout_classic"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="10dp"
                         android:paddingVertical="10dp"
-                        android:text="Классика (аватар + медаль + герои)"
+                        android:text="Классика"
                         android:textColor="#FFF0F2F5"
                         android:checked="true" />
 
                     <RadioButton
                         android:id="@+id/rb_layout_compact"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="2dp"
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="10dp"
                         android:paddingVertical="10dp"
-                        android:text="Компактный (узкая полоска в 1 ряд)"
+                        android:text="Компактный"
                         android:textColor="#FFF0F2F5" />
 
                     <RadioButton
                         android:id="@+id/rb_layout_card"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="10dp"
                         android:paddingVertical="10dp"
-                        android:text="Карточка (вертикальный по центру)"
+                        android:text="Карточка"
                         android:textColor="#FFF0F2F5" />
                 </RadioGroup>
             </LinearLayout>
@@ -129,7 +134,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Steam32 / Account ID:"
+                    android:text="Steam32 ID"
                     android:textColor="#FF8A94A6"
                     android:textSize="13sp" />
 
@@ -255,7 +260,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Действие при нажатии на виджет:"
+                    android:text="По нажатию"
                     android:textColor="#FF8A94A6"
                     android:textSize="13sp" />
 
@@ -263,32 +268,36 @@
                     android:id="@+id/rg_tap"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp">
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
 
                     <RadioButton
                         android:id="@+id/rb_tap_refresh"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="10dp"
                         android:paddingVertical="10dp"
-                        android:text="Обновить данные из OpenDota"
+                        android:text="Обновить данные"
                         android:textColor="#FFF0F2F5"
                         android:checked="true" />
 
                     <RadioButton
                         android:id="@+id/rb_tap_settings"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="10dp"
                         android:paddingVertical="10dp"
-                        android:text="Открыть это окно настроек"
+                        android:text="Открыть настройки"
                         android:textColor="#FFF0F2F5" />
                 </RadioGroup>
             </LinearLayout>
@@ -331,7 +340,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="Текст ранга (Legend [3])"
+                    android:text="Текст ранга"
                     android:textColor="#FFF0F2F5" />
 
                 <CheckBox
@@ -355,7 +364,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="Форма за 20 игр и стрик"
+                    android:text="Форма за 20 игр"
                     android:textColor="#FFF0F2F5" />
 
                 <!-- ВИД ФОРМЫ -->
@@ -363,7 +372,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Вид отображения формы (20 игр):"
+                    android:text="Вид формы"
                     android:textColor="#FF8A94A6"
                     android:textSize="13sp" />
 
@@ -371,45 +380,50 @@
                     android:id="@+id/rg_form_style"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp">
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
 
                     <RadioButton
                         android:id="@+id/rb_form_text"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="10dp"
                         android:paddingVertical="10dp"
-                        android:text="Только текст (9W-11L)"
+                        android:text="Текст"
                         android:textColor="#FFF0F2F5"
                         android:checked="true" />
 
                     <RadioButton
                         android:id="@+id/rb_form_dots"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="2dp"
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="10dp"
                         android:paddingVertical="10dp"
-                        android:text="Точечная лента (зелёные/красные точки)"
+                        android:text="Точки"
                         android:textColor="#FFF0F2F5" />
 
                     <RadioButton
                         android:id="@+id/rb_form_sparkline"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="10dp"
                         android:paddingVertical="10dp"
-                        android:text="График тренда (линия)"
+                        android:text="График"
                         android:textColor="#FFF0F2F5" />
                 </RadioGroup>
 
@@ -419,7 +433,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:checked="true"
-                    android:text="Топ-3 героев (портреты + WR)"
+                    android:text="Топ-3 героев"
                     android:textColor="#FFF0F2F5" />
 
                 <CheckBox
@@ -428,7 +442,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:checked="true"
-                    android:text="Анимация: авто-переключение (герои ↔ график)"
+                    android:text="Авто-смена героев и графика"
                     android:textColor="#FFF0F2F5" />
             </LinearLayout>
 
@@ -452,45 +466,50 @@
                     android:id="@+id/rg_size"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp">
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
 
                     <RadioButton
                         android:id="@+id/rb_small"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="10dp"
                         android:paddingVertical="10dp"
-                        android:text="Компактный (маленький)"
+                        android:text="Мелкий"
                         android:textColor="#FFF0F2F5" />
 
                     <RadioButton
                         android:id="@+id/rb_medium"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="2dp"
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="10dp"
                         android:paddingVertical="10dp"
-                        android:text="Стандартный (средний)"
+                        android:text="Средний"
                         android:textColor="#FFF0F2F5"
                         android:checked="true" />
 
                     <RadioButton
                         android:id="@+id/rb_large"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
                         android:background="@drawable/bg_pill_chip"
                         android:button="@null"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="10dp"
                         android:paddingVertical="10dp"
-                        android:text="Крупный (большой)"
+                        android:text="Крупный"
                         android:textColor="#FFF0F2F5" />
                 </RadioGroup>
             </LinearLayout>
@@ -515,7 +534,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:background="@drawable/bg_island_button"
-            android:text="Сохранить и обновить виджет"
+            android:text="Сохранить"
             android:textColor="#FFFFFFFF"
             android:textStyle="bold" />
     </LinearLayout>
