@@ -6,8 +6,9 @@
             <gradient
                 android:type="linear"
                 android:angle="135"
-                android:startColor="#4DFFFFFF"
-                android:endColor="#12FFFFFF" />
+                android:startColor="#40FFFFFF"
+                android:centerColor="#12FFFFFF"
+                android:endColor="#06FFFFFF" />
         </shape>
     </item>
     <item
@@ -17,7 +18,7 @@
         android:bottom="1dp">
         <shape android:shape="rectangle">
             <corners android:radius="29dp"/>
-            <solid android:color="#8C141821"/>
+            <solid android:color="#CC0C0F15"/>
         </shape>
     </item>
 </layer-list>

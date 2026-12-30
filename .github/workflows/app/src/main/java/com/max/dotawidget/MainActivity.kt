@@ -7,6 +7,9 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.animation.DecelerateInterpolator
@@ -21,14 +24,22 @@ import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
-import android.widget.Switch
+import android.widget.ViewFlipper
 import java.io.File
 
 class MainActivity : Activity() {
 
+    private var currentVfBottom: ViewFlipper? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            findViewById<View>(R.id.ember_particles_view)?.setRenderEffect(
+                RenderEffect.createBlurEffect(18f, 18f, Shader.TileMode.CLAMP)
+            )
+        }
 
         val introOverlay = findViewById<View>(R.id.intro_overlay)
         val introTop = findViewById<View>(R.id.intro_top)
@@ -205,9 +216,21 @@ class MainActivity : Activity() {
                 else -> R.layout.widget_dota
             }
 
+            currentVfBottom?.stopFlipping()
             previewContainer.removeAllViews()
             val inflatedView = layoutInflater.inflate(layoutRes, previewContainer, false)
             previewContainer.addView(inflatedView)
+
+            currentVfBottom = inflatedView.findViewById<ViewFlipper>(R.id.vf_bottom)
+            if (currentVfBottom != null) {
+                if (layoutStyle == "classic" && cbHeroes.isChecked && cbFlip.isChecked) {
+                    currentVfBottom?.flipInterval = 3500
+                    currentVfBottom?.isAutoStart = true
+                    currentVfBottom?.startFlipping()
+                } else {
+                    currentVfBottom?.stopFlipping()
+                }
+            }
 
             val cache = getSharedPreferences("dota_cache", Context.MODE_PRIVATE)
             val name = cache.getString("name", null) ?: prefs.getString("player_name", "AMANE MISA") ?: "AMANE MISA"
@@ -398,5 +421,10 @@ class MainActivity : Activity() {
 
             Toast.makeText(this, "Сохранено! Виджет обновлён", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        currentVfBottom?.stopFlipping()
     }
 }

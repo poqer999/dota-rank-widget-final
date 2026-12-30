@@ -5,6 +5,7 @@
     android:background="@drawable/bg_screen_obsidian">
 
     <com.max.dotawidget.EmberParticlesView
+        android:id="@+id/ember_particles_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
