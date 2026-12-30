@@ -14,6 +14,7 @@ import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioGroup
@@ -118,12 +119,7 @@ class MainActivity : Activity() {
 
         val prefs = getSharedPreferences("dota_prefs", Context.MODE_PRIVATE)
 
-        val previewBg = findViewById<LinearLayout>(R.id.preview_bg)
-        val previewAvatar = findViewById<TextView>(R.id.preview_avatar)
-        val previewName = findViewById<TextView>(R.id.preview_name)
-        val previewRank = findViewById<TextView>(R.id.preview_rank)
-        val previewStats = findViewById<TextView>(R.id.preview_stats)
-        val previewMedal = findViewById<TextView>(R.id.preview_medal)
+        val previewContainer = findViewById<FrameLayout>(R.id.preview_container)
 
         val rgLayoutStyle = findViewById<RadioGroup>(R.id.rg_layout_style)
         val etAccountId = findViewById<EditText>(R.id.et_account_id)
@@ -197,45 +193,163 @@ class MainActivity : Activity() {
             }
         }
 
-        fun updatePreview() {
-            val alpha255 = (sbAlpha.progress * 255) / 100
-            previewBg.setBackgroundColor(Color.argb(alpha255, 18, 21, 28))
-            previewRank.setTextColor(Color.parseColor(getSelectedColorHex()))
+        fun updateLivePreview() {
+            val layoutStyle = when (rgLayoutStyle.checkedRadioButtonId) {
+                R.id.rb_layout_compact -> "compact"
+                R.id.rb_layout_card -> "card"
+                else -> "classic"
+            }
+            val layoutRes = when (layoutStyle) {
+                "compact" -> R.layout.widget_dota_compact
+                "card" -> R.layout.widget_dota_card
+                else -> R.layout.widget_dota
+            }
 
-            previewAvatar.visibility = if (cbAvatar.isChecked) View.VISIBLE else View.GONE
-            previewName.visibility = if (cbName.isChecked) View.VISIBLE else View.GONE
-            previewRank.visibility = if (cbRank.isChecked) View.VISIBLE else View.GONE
-            previewStats.visibility = if (cbStats.isChecked) View.VISIBLE else View.GONE
-            previewMedal.visibility = if (cbMedal.isChecked) View.VISIBLE else View.GONE
+            previewContainer.removeAllViews()
+            val inflatedView = layoutInflater.inflate(layoutRes, previewContainer, false)
+            previewContainer.addView(inflatedView)
+
+            val cache = getSharedPreferences("dota_cache", Context.MODE_PRIVATE)
+            val name = cache.getString("name", null) ?: prefs.getString("player_name", "AMANE MISA") ?: "AMANE MISA"
+            val rank = cache.getString("rank", null) ?: prefs.getString("rank_text", "Legend [3]") ?: "Legend [3]"
+            val stats = cache.getString("stats", "WR: 56.1%  •  101 W / 79 L")
+            val recent = cache.getString("recent", "Last 20: —")
+
+            inflatedView.findViewById<TextView>(R.id.tv_name)?.text = name
+            inflatedView.findViewById<TextView>(R.id.tv_rank)?.text = rank
+            inflatedView.findViewById<TextView>(R.id.tv_stats)?.text = stats
+            inflatedView.findViewById<TextView>(R.id.tv_recent)?.text = recent
+
+            val avatarFile = File(filesDir, "avatar.png")
+            if (avatarFile.exists()) {
+                BitmapFactory.decodeFile(avatarFile.absolutePath)?.let {
+                    inflatedView.findViewById<ImageView>(R.id.iv_avatar)?.setImageBitmap(it)
+                }
+            }
+
+            val medalFile = File(filesDir, "medal.png")
+            if (medalFile.exists()) {
+                BitmapFactory.decodeFile(medalFile.absolutePath)?.let {
+                    inflatedView.findViewById<ImageView>(R.id.iv_medal)?.setImageBitmap(it)
+                }
+            }
+
+            val starFile = File(filesDir, "star.png")
+            val ivStar = inflatedView.findViewById<ImageView>(R.id.iv_star)
+            if (ivStar != null) {
+                if (starFile.exists() && cbMedal.isChecked) {
+                    BitmapFactory.decodeFile(starFile.absolutePath)?.let {
+                        ivStar.setImageBitmap(it)
+                        ivStar.visibility = View.VISIBLE
+                    }
+                } else {
+                    ivStar.visibility = View.GONE
+                }
+            }
+
+            val formStyle = when (rgFormStyle.checkedRadioButtonId) {
+                R.id.rb_form_dots -> "dots"
+                R.id.rb_form_sparkline -> "sparkline"
+                else -> "text"
+            }
+
+            val ivFormGraph = inflatedView.findViewById<ImageView>(R.id.iv_form_graph)
+            if (ivFormGraph != null) {
+                if (cbRecent.isChecked && formStyle != "text") {
+                    val graphFile = File(filesDir, "form_graph.png")
+                    if (graphFile.exists()) {
+                        BitmapFactory.decodeFile(graphFile.absolutePath)?.let {
+                            ivFormGraph.setImageBitmap(it)
+                            ivFormGraph.visibility = View.VISIBLE
+                        }
+                    } else {
+                        ivFormGraph.visibility = View.GONE
+                    }
+                } else {
+                    ivFormGraph.visibility = View.GONE
+                }
+            }
+
+            val hIds = intArrayOf(R.id.iv_hero1, R.id.iv_hero2, R.id.iv_hero3)
+            val tIds = intArrayOf(R.id.tv_hero1, R.id.tv_hero2, R.id.tv_hero3)
+            val hidsS = intArrayOf(R.id.iv_hero1_s, R.id.iv_hero2_s, R.id.iv_hero3_s)
+            val tidsS = intArrayOf(R.id.tv_hero1_s, R.id.tv_hero2_s, R.id.tv_hero3_s)
+
+            for (i in 0..2) {
+                val heroFile = File(filesDir, "hero_$i.png")
+                if (heroFile.exists()) {
+                    BitmapFactory.decodeFile(heroFile.absolutePath)?.let { bmp ->
+                        inflatedView.findViewById<ImageView>(hIds[i])?.setImageBitmap(bmp)
+                        inflatedView.findViewById<ImageView>(hidsS[i])?.setImageBitmap(bmp)
+                    }
+                }
+                val heroTxt = cache.getString("hero_txt_$i", "—")
+                inflatedView.findViewById<TextView>(tIds[i])?.text = heroTxt
+                inflatedView.findViewById<TextView>(tidsS[i])?.text = heroTxt
+            }
+
+            val alpha255 = (sbAlpha.progress * 255) / 100
+            inflatedView.findViewById<ImageView>(R.id.iv_bg)?.imageAlpha = alpha255
+
+            val accentColor = Color.parseColor(getSelectedColorHex())
+            inflatedView.findViewById<TextView>(R.id.tv_rank)?.setTextColor(accentColor)
+
+            inflatedView.findViewById<View>(R.id.iv_avatar)?.visibility = if (cbAvatar.isChecked) View.VISIBLE else View.GONE
+            inflatedView.findViewById<View>(R.id.tv_name)?.visibility = if (cbName.isChecked) View.VISIBLE else View.GONE
+            inflatedView.findViewById<View>(R.id.tv_rank)?.visibility = if (cbRank.isChecked) View.VISIBLE else View.GONE
+            inflatedView.findViewById<View>(R.id.tv_stats)?.visibility = if (cbStats.isChecked) View.VISIBLE else View.GONE
+            inflatedView.findViewById<View>(R.id.iv_medal)?.visibility = if (cbMedal.isChecked) View.VISIBLE else View.GONE
+            inflatedView.findViewById<View>(R.id.tv_recent)?.visibility = if (cbRecent.isChecked) View.VISIBLE else View.GONE
+            inflatedView.findViewById<View>(R.id.ll_heroes)?.visibility = if (cbHeroes.isChecked) View.VISIBLE else View.GONE
+
+            if (layoutStyle == "classic") {
+                val vfBottom = inflatedView.findViewById<View>(R.id.vf_bottom)
+                val llHeroesStatic = inflatedView.findViewById<View>(R.id.ll_heroes_static)
+                if (!cbHeroes.isChecked) {
+                    vfBottom?.visibility = View.GONE
+                    llHeroesStatic?.visibility = View.GONE
+                } else if (cbFlip.isChecked) {
+                    vfBottom?.visibility = View.VISIBLE
+                    llHeroesStatic?.visibility = View.GONE
+                } else {
+                    vfBottom?.visibility = View.GONE
+                    llHeroesStatic?.visibility = View.VISIBLE
+                }
+            }
 
             val (nameSp, rankSp, statsSp) = when (rgSize.checkedRadioButtonId) {
                 R.id.rb_small -> Triple(9f, 15f, 9f)
                 R.id.rb_large -> Triple(13f, 23f, 13f)
                 else -> Triple(11f, 19f, 11f)
             }
-            previewName.textSize = nameSp
-            previewRank.textSize = rankSp
-            previewStats.textSize = statsSp
+            inflatedView.findViewById<TextView>(R.id.tv_name)?.textSize = nameSp
+            inflatedView.findViewById<TextView>(R.id.tv_rank)?.textSize = rankSp
+            inflatedView.findViewById<TextView>(R.id.tv_stats)?.textSize = statsSp
         }
 
-        updatePreview()
+        updateLivePreview()
 
         sbAlpha.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 tvAlphaLabel.text = "Непрозрачность фона: $progress%"
-                updatePreview()
+                updateLivePreview()
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
-        rgColor.setOnCheckedChangeListener { _, _ -> updatePreview() }
-        rgSize.setOnCheckedChangeListener { _, _ -> updatePreview() }
-        cbAvatar.setOnCheckedChangeListener { _, _ -> updatePreview() }
-        cbName.setOnCheckedChangeListener { _, _ -> updatePreview() }
-        cbRank.setOnCheckedChangeListener { _, _ -> updatePreview() }
-        cbStats.setOnCheckedChangeListener { _, _ -> updatePreview() }
-        cbMedal.setOnCheckedChangeListener { _, _ -> updatePreview() }
+        rgLayoutStyle.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
+        rgColor.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
+        rgSize.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
+        rgFormStyle.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
+        cbAvatar.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
+        cbName.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
+        cbRank.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
+        cbStats.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
+        cbMedal.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
+        cbRecent.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
+        cbHeroes.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
+        cbFlip.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
 
         btnSave.setOnClickListener {
             val layoutStyle = when (rgLayoutStyle.checkedRadioButtonId) {
