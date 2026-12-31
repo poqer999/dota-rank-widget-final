@@ -175,13 +175,18 @@ class MainActivity : Activity() {
 
         val btnSave = findViewById<Button>(R.id.btn_save)
 
-        ObjectAnimator.ofFloat(btnSave, "translationY", 0f, -6f).apply {
-            duration = 2400L
-            startDelay = 600L
-            repeatMode = ValueAnimator.REVERSE
-            repeatCount = ValueAnimator.INFINITE
-            interpolator = AccelerateDecelerateInterpolator()
-            start()
+        btnSave.setOnTouchListener { v, event ->
+            when (event.action) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    v.animate().cancel()
+                    v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(80L).setInterpolator(AccelerateDecelerateInterpolator()).start()
+                }
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                    v.animate().cancel()
+                    v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(120L).setInterpolator(OvershootInterpolator(1.2f)).start()
+                }
+            }
+            false
         }
 
         val rgLayoutStyle = findViewById<RadioGroup>(R.id.rg_layout_style)
