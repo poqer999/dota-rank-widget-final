@@ -141,6 +141,7 @@ class MainActivity : Activity() {
         val overlayPreviewContainer = findViewById<FrameLayout>(R.id.overlay_preview_container)
         val fabPreview = findViewById<View>(R.id.fab_preview)
         val fabPreviewGlow = findViewById<View>(R.id.fab_preview_glow)
+        val raysGlowView = findViewById<RaysGlowView>(R.id.rays_glow_view)
 
         ObjectAnimator.ofFloat(fabPreview, "translationY", 0f, -8f).apply {
             duration = 2200L
@@ -419,6 +420,7 @@ class MainActivity : Activity() {
 
         fabPreview.setOnClickListener {
             bindPreview(overlayPreviewContainer, true)
+            raysGlowView?.startRaysAnimation()
             previewOverlay.alpha = 0f
             previewOverlay.scaleX = 0.9f
             previewOverlay.scaleY = 0.9f
@@ -434,6 +436,7 @@ class MainActivity : Activity() {
         }
 
         previewOverlay.setOnClickListener {
+            raysGlowView?.stopRaysAnimation()
             previewOverlay.animate()
                 .withLayer()
                 .alpha(0f)
@@ -524,5 +527,6 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         super.onDestroy()
         currentVfBottom?.stopFlipping()
+        findViewById<RaysGlowView>(R.id.rays_glow_view)?.stopRaysAnimation()
     }
 }
