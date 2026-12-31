@@ -133,6 +133,9 @@ class MainActivity : Activity() {
         val prefs = getSharedPreferences("dota_prefs", Context.MODE_PRIVATE)
 
         val previewContainer = findViewById<FrameLayout>(R.id.preview_container)
+        val previewOverlay = findViewById<FrameLayout>(R.id.preview_overlay)
+        val overlayPreviewContainer = findViewById<FrameLayout>(R.id.overlay_preview_container)
+        val fabPreview = findViewById<View>(R.id.fab_preview)
 
         val rgLayoutStyle = findViewById<RadioGroup>(R.id.rg_layout_style)
         val etAccountId = findViewById<EditText>(R.id.et_account_id)
@@ -206,7 +209,7 @@ class MainActivity : Activity() {
             }
         }
 
-        fun updateLivePreview() {
+        fun bindPreview(container: FrameLayout, isOverlay: Boolean): ViewFlipper? {
             val layoutStyle = when (rgLayoutStyle.checkedRadioButtonId) {
                 R.id.rb_layout_compact -> "compact"
                 R.id.rb_layout_card -> "card"
@@ -218,19 +221,18 @@ class MainActivity : Activity() {
                 else -> R.layout.widget_dota
             }
 
-            currentVfBottom?.stopFlipping()
-            previewContainer.removeAllViews()
-            val inflatedView = layoutInflater.inflate(layoutRes, previewContainer, false)
-            previewContainer.addView(inflatedView)
+            container.removeAllViews()
+            val inflatedView = layoutInflater.inflate(layoutRes, container, false)
+            container.addView(inflatedView)
 
-            currentVfBottom = inflatedView.findViewById<ViewFlipper>(R.id.vf_bottom)
-            if (currentVfBottom != null) {
-                if (layoutStyle == "classic" && cbHeroes.isChecked && cbFlip.isChecked) {
-                    currentVfBottom?.flipInterval = 3500
-                    currentVfBottom?.isAutoStart = true
-                    currentVfBottom?.startFlipping()
+            val vfBottom = inflatedView.findViewById<ViewFlipper>(R.id.vf_bottom)
+            if (vfBottom != null) {
+                if (!isOverlay && layoutStyle == "classic" && cbHeroes.isChecked && cbFlip.isChecked) {
+                    vfBottom.flipInterval = 3500
+                    vfBottom.isAutoStart = true
+                    vfBottom.startFlipping()
                 } else {
-                    currentVfBottom?.stopFlipping()
+                    vfBottom.stopFlipping()
                 }
             }
 
@@ -328,16 +330,16 @@ class MainActivity : Activity() {
             inflatedView.findViewById<View>(R.id.ll_heroes)?.visibility = if (cbHeroes.isChecked) View.VISIBLE else View.GONE
 
             if (layoutStyle == "classic") {
-                val vfBottom = inflatedView.findViewById<View>(R.id.vf_bottom)
+                val vfBottomView = inflatedView.findViewById<View>(R.id.vf_bottom)
                 val llHeroesStatic = inflatedView.findViewById<View>(R.id.ll_heroes_static)
                 if (!cbHeroes.isChecked) {
-                    vfBottom?.visibility = View.GONE
+                    vfBottomView?.visibility = View.GONE
                     llHeroesStatic?.visibility = View.GONE
                 } else if (cbFlip.isChecked) {
-                    vfBottom?.visibility = View.VISIBLE
+                    vfBottomView?.visibility = View.VISIBLE
                     llHeroesStatic?.visibility = View.GONE
                 } else {
-                    vfBottom?.visibility = View.GONE
+                    vfBottomView?.visibility = View.GONE
                     llHeroesStatic?.visibility = View.VISIBLE
                 }
             }
@@ -350,9 +352,52 @@ class MainActivity : Activity() {
             inflatedView.findViewById<TextView>(R.id.tv_name)?.textSize = nameSp
             inflatedView.findViewById<TextView>(R.id.tv_rank)?.textSize = rankSp
             inflatedView.findViewById<TextView>(R.id.tv_stats)?.textSize = statsSp
+
+            return vfBottom
+        }
+
+        fun updateLivePreview() {
+            currentVfBottom?.stopFlipping()
+            currentVfBottom = bindPreview(previewContainer, false)
+            if (previewOverlay.visibility == View.VISIBLE) {
+                bindPreview(overlayPreviewContainer, true)
+            }
         }
 
         updateLivePreview()
+
+        fabPreview.setOnClickListener {
+            bindPreview(overlayPreviewContainer, true)
+            previewOverlay.alpha = 0f
+            previewOverlay.scaleX = 0.9f
+            previewOverlay.scaleY = 0.9f
+            previewOverlay.visibility = View.VISIBLE
+            previewOverlay.animate()
+                .withLayer()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(200)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+        }
+
+        previewOverlay.setOnClickListener {
+            previewOverlay.animate()
+                .withLayer()
+                .alpha(0f)
+                .scaleX(0.9f)
+                .scaleY(0.9f)
+                .setDuration(200)
+                .setInterpolator(DecelerateInterpolator())
+                .withEndAction {
+                    previewOverlay.visibility = View.GONE
+                    previewOverlay.alpha = 1f
+                    previewOverlay.scaleX = 1f
+                    previewOverlay.scaleY = 1f
+                }
+                .start()
+        }
 
         sbAlpha.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
