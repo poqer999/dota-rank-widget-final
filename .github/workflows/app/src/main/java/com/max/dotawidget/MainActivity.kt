@@ -25,6 +25,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioGroup
+import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -141,7 +142,42 @@ class MainActivity : Activity() {
         val overlayPreviewContainer = findViewById<FrameLayout>(R.id.overlay_preview_container)
         val fabPreview = findViewById<View>(R.id.fab_preview)
         val fabPreviewGlow = findViewById<View>(R.id.fab_preview_glow)
-        val raysGlowView = findViewById<RaysGlowView>(R.id.rays_glow_view)
+        val mainScroll = findViewById<ScrollView>(R.id.main_scroll)
+        val cardPreview = findViewById<View>(R.id.card_preview)
+
+        fabPreview.alpha = 0f
+        fabPreview.scaleX = 0.6f
+        fabPreview.scaleY = 0.6f
+        fabPreview.visibility = View.INVISIBLE
+        fabPreview.isClickable = false
+
+        fabPreviewGlow.alpha = 0f
+        fabPreviewGlow.scaleX = 0.6f
+        fabPreviewGlow.scaleY = 0.6f
+        fabPreviewGlow.visibility = View.INVISIBLE
+        fabPreviewGlow.isClickable = false
+
+        mainScroll.setOnScrollChangeListener { _, _, scrollY, _, _ ->
+            val triggerDistancePx = cardPreview.height.toFloat().takeIf { it > 0f } ?: (180f * resources.displayMetrics.density)
+            val progress = (scrollY / triggerDistancePx).coerceIn(0f, 1f)
+
+            fabPreview.alpha = progress
+            val scale = 0.6f + 0.4f * progress
+            fabPreview.scaleX = scale
+            fabPreview.scaleY = scale
+            fabPreview.isClickable = progress > 0.5f
+            fabPreview.visibility = if (progress > 0.02f) View.VISIBLE else View.INVISIBLE
+
+            fabPreviewGlow.alpha = progress
+            fabPreviewGlow.scaleX = scale
+            fabPreviewGlow.scaleY = scale
+            fabPreviewGlow.visibility = if (progress > 0.02f) View.VISIBLE else View.INVISIBLE
+
+            cardPreview.alpha = 1f - 0.35f * progress
+            val cardScale = 1f - 0.04f * progress
+            cardPreview.scaleX = cardScale
+            cardPreview.scaleY = cardScale
+        }
 
         ObjectAnimator.ofFloat(fabPreview, "translationY", 0f, -8f).apply {
             duration = 2200L
@@ -153,14 +189,6 @@ class MainActivity : Activity() {
 
         ObjectAnimator.ofFloat(fabPreviewGlow, "translationY", 0f, -8f).apply {
             duration = 2200L
-            repeatMode = ObjectAnimator.REVERSE
-            repeatCount = ValueAnimator.INFINITE
-            interpolator = AccelerateDecelerateInterpolator()
-            start()
-        }
-
-        ObjectAnimator.ofFloat(fabPreviewGlow, "alpha", 0.35f, 0.85f).apply {
-            duration = 2600L
             repeatMode = ObjectAnimator.REVERSE
             repeatCount = ValueAnimator.INFINITE
             interpolator = AccelerateDecelerateInterpolator()
@@ -420,7 +448,6 @@ class MainActivity : Activity() {
 
         fabPreview.setOnClickListener {
             bindPreview(overlayPreviewContainer, true)
-            raysGlowView?.startRaysAnimation()
             previewOverlay.alpha = 0f
             previewOverlay.scaleX = 0.9f
             previewOverlay.scaleY = 0.9f
@@ -436,7 +463,6 @@ class MainActivity : Activity() {
         }
 
         previewOverlay.setOnClickListener {
-            raysGlowView?.stopRaysAnimation()
             previewOverlay.animate()
                 .withLayer()
                 .alpha(0f)
@@ -527,6 +553,5 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         super.onDestroy()
         currentVfBottom?.stopFlipping()
-        findViewById<RaysGlowView>(R.id.rays_glow_view)?.stopRaysAnimation()
     }
 }
