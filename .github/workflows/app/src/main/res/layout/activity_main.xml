@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_screen_obsidian">
@@ -15,7 +16,7 @@
         android:layout_height="match_parent"
         android:background="@android:color/transparent"
         android:clipToPadding="false"
-        android:paddingBottom="110dp">
+        android:paddingBottom="120dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -543,7 +544,11 @@
             android:id="@+id/btn_save"
             android:layout_width="match_parent"
             android:layout_height="48dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="16dp"
             android:background="@drawable/bg_island_button"
+            android:backgroundTint="@null"
+            app:backgroundTint="@null"
             android:text="Сохранить"
             android:textColor="#FFFFFFFF"
             android:textStyle="bold" />
@@ -555,10 +560,11 @@
         android:layout_height="48dp"
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="88dp"
+        android:layout_marginBottom="96dp"
         android:background="@drawable/bg_fab_preview"
         android:contentDescription="Предпросмотр"
-        android:elevation="12dp"
+        android:elevation="6dp"
+        android:padding="12dp"
         android:scaleType="centerInside"
         android:src="@drawable/ic_eye" />
 

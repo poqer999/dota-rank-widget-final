@@ -1,5 +1,6 @@
 package com.max.dotawidget
 
+import android.animation.ObjectAnimator
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -12,6 +13,7 @@ import android.graphics.Shader
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.Button
@@ -136,6 +138,14 @@ class MainActivity : Activity() {
         val previewOverlay = findViewById<FrameLayout>(R.id.preview_overlay)
         val overlayPreviewContainer = findViewById<FrameLayout>(R.id.overlay_preview_container)
         val fabPreview = findViewById<View>(R.id.fab_preview)
+
+        ObjectAnimator.ofFloat(fabPreview, "translationY", 0f, -8f).apply {
+            duration = 2200L
+            repeatMode = ObjectAnimator.REVERSE
+            repeatCount = ObjectAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
+        }
 
         val rgLayoutStyle = findViewById<RadioGroup>(R.id.rg_layout_style)
         val etAccountId = findViewById<EditText>(R.id.et_account_id)
