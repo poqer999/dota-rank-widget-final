@@ -16,6 +16,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.CheckBox
@@ -139,12 +140,36 @@ class MainActivity : Activity() {
         val previewOverlay = findViewById<FrameLayout>(R.id.preview_overlay)
         val overlayPreviewContainer = findViewById<FrameLayout>(R.id.overlay_preview_container)
         val fabPreview = findViewById<View>(R.id.fab_preview)
+        val fabPreviewGlow = findViewById<View>(R.id.fab_preview_glow)
 
         ObjectAnimator.ofFloat(fabPreview, "translationY", 0f, -8f).apply {
             duration = 2200L
             repeatMode = ObjectAnimator.REVERSE
-            repeatCount = ObjectAnimator.INFINITE
+            repeatCount = ValueAnimator.INFINITE
             interpolator = AccelerateDecelerateInterpolator()
+            start()
+        }
+
+        ObjectAnimator.ofFloat(fabPreviewGlow, "translationY", 0f, -8f).apply {
+            duration = 2200L
+            repeatMode = ObjectAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
+        }
+
+        ObjectAnimator.ofFloat(fabPreviewGlow, "alpha", 0.35f, 0.85f).apply {
+            duration = 2600L
+            repeatMode = ObjectAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
+        }
+
+        ObjectAnimator.ofFloat(fabPreviewGlow, "rotation", 0f, 360f).apply {
+            duration = 9000L
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = LinearInterpolator()
             start()
         }
 

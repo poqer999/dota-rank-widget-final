@@ -533,24 +533,34 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/bg_floating_island"
-        android:elevation="10dp"
-        android:padding="8dp"
+        android:background="@android:color/transparent"
         android:orientation="vertical">
 
         <Button
             android:id="@+id/btn_save"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:gravity="center"
+            android:layout_marginStart="28dp"
+            android:layout_marginEnd="28dp"
+            android:layout_marginBottom="20dp"
             android:background="@drawable/bg_island_button"
+            android:elevation="6dp"
+            android:gravity="center"
             android:text="Сохранить"
             android:textColor="#FFFFFFFF"
             android:textStyle="bold" />
     </LinearLayout>
+
+    <View
+        android:id="@+id/fab_preview_glow"
+        android:layout_width="76dp"
+        android:layout_height="76dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="2dp"
+        android:layout_marginBottom="90dp"
+        android:background="@drawable/bg_fab_glow"
+        android:clickable="false"
+        android:focusable="false" />
 
     <ImageButton
         android:id="@+id/fab_preview"
