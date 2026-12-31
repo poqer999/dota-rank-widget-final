@@ -1,6 +1,7 @@
 package com.max.dotawidget
 
 import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -143,6 +144,17 @@ class MainActivity : Activity() {
             duration = 2200L
             repeatMode = ObjectAnimator.REVERSE
             repeatCount = ObjectAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
+        }
+
+        val btnSave = findViewById<View>(R.id.btn_save)
+
+        ObjectAnimator.ofFloat(btnSave, "translationY", 0f, -6f).apply {
+            duration = 2400L
+            startDelay = 600L
+            repeatMode = ValueAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
             interpolator = AccelerateDecelerateInterpolator()
             start()
         }
