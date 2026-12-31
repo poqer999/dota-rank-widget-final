@@ -148,7 +148,7 @@ class MainActivity : Activity() {
             start()
         }
 
-        val btnSave = findViewById<View>(R.id.btn_save)
+        val btnSave = findViewById<Button>(R.id.btn_save)
 
         ObjectAnimator.ofFloat(btnSave, "translationY", 0f, -6f).apply {
             duration = 2400L
@@ -175,7 +175,6 @@ class MainActivity : Activity() {
         val cbHeroes = findViewById<CheckBox>(R.id.cb_heroes)
         val cbFlip = findViewById<CheckBox>(R.id.cb_flip)
         val rgSize = findViewById<RadioGroup>(R.id.rg_size)
-        val btnSave = findViewById<Button>(R.id.btn_save)
 
         when (prefs.getString("layout_style", "classic")) {
             "compact" -> rgLayoutStyle.check(R.id.rb_layout_compact)
