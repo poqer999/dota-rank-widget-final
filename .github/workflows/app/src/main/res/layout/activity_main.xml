@@ -7,7 +7,8 @@
     <com.max.dotawidget.EmberParticlesView
         android:id="@+id/ember_particles_view"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:visibility="gone" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -152,7 +153,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:backgroundTint="#FFE54D35"
+                    android:backgroundTint="#FF2C936A"
                     android:inputType="number"
                     android:text="1209989684"
                     android:textColor="#FFFFFFFF" />
