@@ -139,44 +139,46 @@ class MainActivity : Activity() {
 
         val previewContainer = findViewById<FrameLayout>(R.id.preview_container)
         val previewOverlay = findViewById<FrameLayout>(R.id.preview_overlay)
-        val overlayPreviewContainer = findViewById<FrameLayout>(R.id.overlay_preview_container)
+        val overlayPreviewContainer = findViewById<FrameLayout>(R.id.preview_container_overlay)
         val fabPreview = findViewById<View>(R.id.fab_preview)
         val fabPreviewGlow = findViewById<View>(R.id.fab_preview_glow)
         val mainScroll = findViewById<ScrollView>(R.id.main_scroll)
         val cardPreview = findViewById<View>(R.id.card_preview)
 
         fabPreview.alpha = 0f
-        fabPreview.scaleX = 0.6f
-        fabPreview.scaleY = 0.6f
+        fabPreview.scaleX = 0.25f
+        fabPreview.scaleY = 0.25f
         fabPreview.visibility = View.INVISIBLE
         fabPreview.isClickable = false
 
         fabPreviewGlow.alpha = 0f
-        fabPreviewGlow.scaleX = 0.6f
-        fabPreviewGlow.scaleY = 0.6f
+        fabPreviewGlow.scaleX = 0.25f
+        fabPreviewGlow.scaleY = 0.25f
         fabPreviewGlow.visibility = View.INVISIBLE
         fabPreviewGlow.isClickable = false
 
         mainScroll.setOnScrollChangeListener { _, _, scrollY, _, _ ->
-            val triggerDistancePx = cardPreview.height.toFloat().takeIf { it > 0f } ?: (180f * resources.displayMetrics.density)
+            val triggerDistancePx = cardPreview.height.toFloat().takeIf { it > 0f } ?: (160f * resources.displayMetrics.density)
             val progress = (scrollY / triggerDistancePx).coerceIn(0f, 1f)
 
+            cardPreview.alpha = 1f - progress
+            cardPreview.scaleX = 1f - 0.35f * progress
+            cardPreview.scaleY = 1f - 0.35f * progress
+            cardPreview.translationX = 80f * progress
+            cardPreview.translationY = 40f * progress
+
+            val fabScale = 0.25f + 0.75f * progress
+
             fabPreview.alpha = progress
-            val scale = 0.6f + 0.4f * progress
-            fabPreview.scaleX = scale
-            fabPreview.scaleY = scale
+            fabPreview.scaleX = fabScale
+            fabPreview.scaleY = fabScale
             fabPreview.isClickable = progress > 0.5f
             fabPreview.visibility = if (progress > 0.02f) View.VISIBLE else View.INVISIBLE
 
             fabPreviewGlow.alpha = progress
-            fabPreviewGlow.scaleX = scale
-            fabPreviewGlow.scaleY = scale
+            fabPreviewGlow.scaleX = fabScale
+            fabPreviewGlow.scaleY = fabScale
             fabPreviewGlow.visibility = if (progress > 0.02f) View.VISIBLE else View.INVISIBLE
-
-            cardPreview.alpha = 1f - 0.35f * progress
-            val cardScale = 1f - 0.04f * progress
-            cardPreview.scaleX = cardScale
-            cardPreview.scaleY = cardScale
         }
 
         ObjectAnimator.ofFloat(fabPreview, "translationY", 0f, -8f).apply {
