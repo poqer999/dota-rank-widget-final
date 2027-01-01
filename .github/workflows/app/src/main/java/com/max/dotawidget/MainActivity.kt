@@ -7,8 +7,13 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Build
@@ -24,6 +29,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -31,6 +37,9 @@ import android.widget.TextView
 import android.widget.Toast
 import android.widget.ViewFlipper
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
 
@@ -503,6 +512,306 @@ class MainActivity : Activity() {
         cbHeroes.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
         cbFlip.setOnCheckedChangeListener { _, _ -> updateLivePreview() }
 
+        val statsScroll = findViewById<ScrollView>(R.id.stats_scroll)
+        val saveDockContainer = findViewById<View>(R.id.save_dock_container)
+
+        val tabSettings = findViewById<TextView>(R.id.tab_settings)
+        val tabStats = findViewById<TextView>(R.id.tab_stats)
+        val tabSettingsStats = findViewById<TextView>(R.id.tab_settings_stats)
+        val tabStatsStats = findViewById<TextView>(R.id.tab_stats_stats)
+
+        var isStatsLoaded = false
+        var currentMatchDetails: List<MatchDetail> = emptyList()
+        var currentChartMode = StatsChartView.ChartType.LINE
+        var currentMetric = "GPM"
+
+        val btnGpm = findViewById<TextView>(R.id.btn_chart_gpm)
+        val btnXpm = findViewById<TextView>(R.id.btn_chart_xpm)
+        val btnKda = findViewById<TextView>(R.id.btn_chart_kda)
+        val statsChartView = findViewById<StatsChartView>(R.id.stats_chart_view)
+        val progressStats = findViewById<ProgressBar>(R.id.progress_stats)
+        val btnStatsRefresh = findViewById<Button>(R.id.btn_stats_refresh)
+
+        fun updateChartDisplay() {
+            if (currentMatchDetails.isEmpty()) return
+            val points = currentMatchDetails.map { match ->
+                val value = when (currentMetric) {
+                    "XPM" -> match.xpm
+                    "KDA" -> match.kda
+                    else -> match.gpm
+                }
+                MatchPoint(value, match.won)
+            }
+            statsChartView.setData(points, currentChartMode)
+        }
+
+        fun selectChartMetric(metric: String) {
+            currentMetric = metric
+            when (metric) {
+                "GPM" -> {
+                    currentChartMode = StatsChartView.ChartType.LINE
+                    btnGpm.setBackgroundResource(R.drawable.bg_island_button)
+                    btnGpm.setTextColor(Color.WHITE)
+                    btnXpm.background = null
+                    btnXpm.setBackgroundColor(Color.TRANSPARENT)
+                    btnXpm.setTextColor(Color.parseColor("#FF8A94A6"))
+                    btnKda.background = null
+                    btnKda.setBackgroundColor(Color.TRANSPARENT)
+                    btnKda.setTextColor(Color.parseColor("#FF8A94A6"))
+                }
+                "XPM" -> {
+                    currentChartMode = StatsChartView.ChartType.LINE
+                    btnXpm.setBackgroundResource(R.drawable.bg_island_button)
+                    btnXpm.setTextColor(Color.WHITE)
+                    btnGpm.background = null
+                    btnGpm.setBackgroundColor(Color.TRANSPARENT)
+                    btnGpm.setTextColor(Color.parseColor("#FF8A94A6"))
+                    btnKda.background = null
+                    btnKda.setBackgroundColor(Color.TRANSPARENT)
+                    btnKda.setTextColor(Color.parseColor("#FF8A94A6"))
+                }
+                "KDA" -> {
+                    currentChartMode = StatsChartView.ChartType.BAR
+                    btnKda.setBackgroundResource(R.drawable.bg_island_button)
+                    btnKda.setTextColor(Color.WHITE)
+                    btnGpm.background = null
+                    btnGpm.setBackgroundColor(Color.TRANSPARENT)
+                    btnGpm.setTextColor(Color.parseColor("#FF8A94A6"))
+                    btnXpm.background = null
+                    btnXpm.setBackgroundColor(Color.TRANSPARENT)
+                    btnXpm.setTextColor(Color.parseColor("#FF8A94A6"))
+                }
+            }
+            updateChartDisplay()
+        }
+
+        btnGpm.setOnClickListener { selectChartMetric("GPM") }
+        btnXpm.setOnClickListener { selectChartMetric("XPM") }
+        btnKda.setOnClickListener { selectChartMetric("KDA") }
+
+        fun switchToSettings() {
+            mainScroll.visibility = View.VISIBLE
+            saveDockContainer.visibility = View.VISIBLE
+            statsScroll.visibility = View.GONE
+
+            val triggerDistancePx = cardPreview.height.toFloat().takeIf { it > 0f } ?: (160f * resources.displayMetrics.density)
+            val progress = (mainScroll.scrollY / triggerDistancePx).coerceIn(0f, 1f)
+            val fabScale = 0.25f + 0.75f * progress
+
+            fabPreview.alpha = progress
+            fabPreview.scaleX = fabScale
+            fabPreview.scaleY = fabScale
+            fabPreview.isClickable = progress > 0.5f
+            fabPreview.visibility = if (progress > 0.02f) View.VISIBLE else View.INVISIBLE
+
+            fabPreviewGlow.alpha = progress
+            fabPreviewGlow.scaleX = fabScale
+            fabPreviewGlow.scaleY = fabScale
+            fabPreviewGlow.visibility = if (progress > 0.02f) View.VISIBLE else View.INVISIBLE
+
+            tabSettings.setBackgroundResource(R.drawable.bg_island_button)
+            tabSettings.setTextColor(Color.WHITE)
+            tabStats.background = null
+            tabStats.setBackgroundColor(Color.TRANSPARENT)
+            tabStats.setTextColor(Color.parseColor("#FF8A94A6"))
+
+            tabSettingsStats.setBackgroundResource(R.drawable.bg_island_button)
+            tabSettingsStats.setTextColor(Color.WHITE)
+            tabStatsStats.background = null
+            tabStatsStats.setBackgroundColor(Color.TRANSPARENT)
+            tabStatsStats.setTextColor(Color.parseColor("#FF8A94A6"))
+        }
+
+        fun loadStatsData() {
+            val accId = etAccountId.text.toString().trim().ifEmpty { "1209989684" }
+            val statusTv = findViewById<TextView>(R.id.tv_stats_status)
+            statusTv.text = "Загрузка статистики..."
+            progressStats.visibility = View.VISIBLE
+            btnStatsRefresh.isEnabled = false
+
+            StatsRepository.fetchStats(this, accId) { summary, heroes, error ->
+                progressStats.visibility = View.GONE
+                btnStatsRefresh.isEnabled = true
+
+                if (error != null) {
+                    val errorMsg = if (error.contains("429")) {
+                        "Слишком много запросов (429 Too Many Requests). Попробуйте позже."
+                    } else {
+                        "Ошибка: $error"
+                    }
+                    statusTv.text = errorMsg
+                    Toast.makeText(this, errorMsg, Toast.LENGTH_SHORT).show()
+                    return@fetchStats
+                }
+
+                if (summary == null || summary.matchDetails.isEmpty()) {
+                    statusTv.text = "Список последних матчей пуст"
+                    return@fetchStats
+                }
+
+                statusTv.text = "Данные успешно загружены"
+                currentMatchDetails = summary.matchDetails
+                updateChartDisplay()
+
+                findViewById<TextView>(R.id.tv_stats_summary_main).text =
+                    "WR: ${summary.winrate}  •  ${summary.wins} W / ${summary.losses} L"
+                findViewById<TextView>(R.id.tv_stats_kda).text =
+                    String.format("%.1f / %.1f / %.1f", summary.avgKills, summary.avgDeaths, summary.avgAssists)
+                findViewById<TextView>(R.id.tv_stats_gpm_xpm).text =
+                    "${summary.avgGpm} / ${summary.avgXpm}"
+
+                if (heroes != null) {
+                    val heroesContainer = findViewById<LinearLayout>(R.id.stats_heroes_container)
+                    heroesContainer.removeAllViews()
+
+                    val density = resources.displayMetrics.density
+
+                    for (hero in heroes) {
+                        val row = LinearLayout(this).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            gravity = android.view.Gravity.CENTER_VERTICAL
+                            layoutParams = LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT
+                            ).apply {
+                                setMargins(0, (6 * density).toInt(), 0, (6 * density).toInt())
+                            }
+                        }
+
+                        val iconIv = ImageView(this).apply {
+                            layoutParams = LinearLayout.LayoutParams(
+                                (36 * density).toInt(),
+                                (36 * density).toInt()
+                            ).apply {
+                                marginEnd = (12 * density).toInt()
+                            }
+                            scaleType = ImageView.ScaleType.CENTER_CROP
+                            setBackgroundColor(Color.parseColor("#FF222E36"))
+                        }
+                        row.addView(iconIv)
+
+                        if (hero.heroIconUrl.isNotEmpty()) {
+                            thread {
+                                try {
+                                    val conn = URL(hero.heroIconUrl).openConnection() as HttpURLConnection
+                                    conn.connectTimeout = 4000
+                                    conn.readTimeout = 4000
+                                    val bmp = BitmapFactory.decodeStream(conn.inputStream)
+                                    if (bmp != null) {
+                                        val rounded = roundCornersBmp(bmp, 10f * density)
+                                        runOnUiThread { iconIv.setImageBitmap(rounded) }
+                                    }
+                                } catch (_: Exception) {}
+                            }
+                        }
+
+                        val infoLayout = LinearLayout(this).apply {
+                            orientation = LinearLayout.VERTICAL
+                            layoutParams = LinearLayout.LayoutParams(
+                                0,
+                                LinearLayout.LayoutParams.WRAP_CONTENT,
+                                1f
+                            )
+                        }
+                        val nameTv = TextView(this).apply {
+                            text = hero.heroName
+                            setTextColor(Color.parseColor("#FFF0F2F5"))
+                            textSize = 13f
+                            setTypeface(null, android.graphics.Typeface.BOLD)
+                        }
+                        val gamesTv = TextView(this).apply {
+                            text = "${hero.games} игр  •  ${hero.wins} побед"
+                            setTextColor(Color.parseColor("#FF8A94A6"))
+                            textSize = 11f
+                        }
+                        infoLayout.addView(nameTv)
+                        infoLayout.addView(gamesTv)
+                        row.addView(infoLayout)
+
+                        val rightLayout = LinearLayout(this).apply {
+                            orientation = LinearLayout.VERTICAL
+                            gravity = android.view.Gravity.END
+                            layoutParams = LinearLayout.LayoutParams(
+                                (110 * density).toInt(),
+                                LinearLayout.LayoutParams.WRAP_CONTENT
+                            )
+                        }
+                        val wrTv = TextView(this).apply {
+                            text = String.format("%.1f%%", hero.winrate)
+                            setTextColor(Color.parseColor("#FF2C936A"))
+                            textSize = 13f
+                            setTypeface(null, android.graphics.Typeface.BOLD)
+                        }
+                        rightLayout.addView(wrTv)
+
+                        val barContainer = FrameLayout(this).apply {
+                            layoutParams = LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                (6 * density).toInt()
+                            ).apply {
+                                topMargin = (4 * density).toInt()
+                            }
+                            background = android.graphics.drawable.GradientDrawable().apply {
+                                setColor(Color.parseColor("#FF222E36"))
+                                cornerRadius = 3f * density
+                            }
+                        }
+
+                        val fillWidthPx = ((hero.winrate.coerceIn(0f, 100f) / 100f) * (110 * density)).toInt()
+                        val fillView = View(this).apply {
+                            layoutParams = FrameLayout.LayoutParams(
+                                fillWidthPx.coerceAtLeast(4),
+                                FrameLayout.LayoutParams.MATCH_PARENT
+                            )
+                            background = android.graphics.drawable.GradientDrawable().apply {
+                                setColor(Color.parseColor("#FF2C936A"))
+                                cornerRadius = 3f * density
+                            }
+                        }
+                        barContainer.addView(fillView)
+                        rightLayout.addView(barContainer)
+
+                        row.addView(rightLayout)
+                        heroesContainer.addView(row)
+                    }
+                }
+                isStatsLoaded = true
+            }
+        }
+
+        fun switchToStats() {
+            mainScroll.visibility = View.GONE
+            saveDockContainer.visibility = View.GONE
+            fabPreview.visibility = View.GONE
+            fabPreviewGlow.visibility = View.GONE
+            statsScroll.visibility = View.VISIBLE
+
+            tabSettings.background = null
+            tabSettings.setBackgroundColor(Color.TRANSPARENT)
+            tabSettings.setTextColor(Color.parseColor("#FF8A94A6"))
+            tabStats.setBackgroundResource(R.drawable.bg_island_button)
+            tabStats.setTextColor(Color.WHITE)
+
+            tabSettingsStats.background = null
+            tabSettingsStats.setBackgroundColor(Color.TRANSPARENT)
+            tabSettingsStats.setTextColor(Color.parseColor("#FF8A94A6"))
+            tabStatsStats.setBackgroundResource(R.drawable.bg_island_button)
+            tabStatsStats.setTextColor(Color.WHITE)
+
+            if (!isStatsLoaded) {
+                loadStatsData()
+            }
+        }
+
+        tabSettings.setOnClickListener { switchToSettings() }
+        tabSettingsStats.setOnClickListener { switchToSettings() }
+        tabStats.setOnClickListener { switchToStats() }
+        tabStatsStats.setOnClickListener { switchToStats() }
+
+        findViewById<Button>(R.id.btn_stats_refresh).setOnClickListener {
+            loadStatsData()
+        }
+
         btnSave.setOnClickListener {
             val layoutStyle = when (rgLayoutStyle.checkedRadioButtonId) {
                 R.id.rb_layout_compact -> "compact"
@@ -550,6 +859,60 @@ class MainActivity : Activity() {
 
             Toast.makeText(this, "Сохранено! Виджет обновлён", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun drawTrendSparkline(results: List<Boolean>, lineColor: Int): Bitmap {
+        val width = 400
+        val height = 60
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+
+        val ordered = results.reversed()
+        if (ordered.isEmpty()) return bmp
+
+        val points = ArrayList<Float>()
+        var score = 0f
+        var minScore = 0f
+        var maxScore = 0f
+        for (won in ordered) {
+            score += if (won) 1f else -1f
+            points.add(score)
+            if (score < minScore) minScore = score
+            if (score > maxScore) maxScore = score
+        }
+
+        val range = maxOf(maxScore - minScore, 1f)
+        val pad = 10f
+        val drawW = width - pad * 2
+        val drawH = height - pad * 2
+
+        if (points.size > 1) {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = lineColor
+                strokeWidth = 4f
+                style = Paint.Style.STROKE
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
+            }
+
+            for (i in 0 until points.size - 1) {
+                val x1 = pad + (i.toFloat() / (points.size - 1)) * drawW
+                val y1 = pad + drawH - ((points[i] - minScore) / range) * drawH
+                val x2 = pad + ((i + 1).toFloat() / (points.size - 1)) * drawW
+                val y2 = pad + drawH - ((points[i + 1] - minScore) / range) * drawH
+                canvas.drawLine(x1, y1, x2, y2, paint)
+            }
+        }
+        return bmp
+    }
+
+    private fun roundCornersBmp(bitmap: Bitmap, radius: Float): Bitmap {
+        val out = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(RectF(0f, 0f, bitmap.width.toFloat(), bitmap.height.toFloat()), radius, radius, paint)
+        return out
     }
 
     override fun onDestroy() {
